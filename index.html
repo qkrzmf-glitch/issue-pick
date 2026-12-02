@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>이슈 픽(Issue Pick) - 모바일 시사 학습</title>
+
+  <!-- ★ [PWA 설정] 매니페스트 및 아이폰 앱 모드 지원 -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="이슈픽">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body { -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-900 font-sans pb-16">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="sticky top-0 z-30 bg-white shadow-sm">
+    <div class="max-w-md mx-auto px-4 pt-3 pb-2">
+      
+      <!-- 타이틀 & 앱 설치 버튼 & 새로고침 버튼 -->
+      <div class="flex justify-between items-center mb-2.5">
+        <div class="flex items-center space-x-2">
+          <h1 class="text-xl font-extrabold text-indigo-600">📌 이슈 픽</h1>
+          <button id="install-btn" onclick="installPWA()" class="hidden bg-indigo-50 text-indigo-600 border border-indigo-200 text-[11px] font-bold px-2 py-0.5 rounded-full">
+            📲 앱 설치
+          </button>
+        </div>
+        <button onclick="refreshServerNews()" class="text-[11px] bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold px-2.5 py-1 rounded-full transition">
+          🔄 최신 뉴스 갱신
+        </button>
+      </div>
+
+      <!-- 메인 3대 탭 전환: 이슈 TOP 10 / 연령별 검색어 / ⭐ 저장함 -->
+      <div class="grid grid-cols-3 gap-1 bg-gray-100 p-1 rounded-xl mb-2.5 text-xs font-bold text-center">
+        <button id="tab-issue" onclick="switchMainTab('issue')" class="py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition">이슈 TOP 10</button>
+        <button id="tab-trend" onclick="switchMainTab('trend')" class="py-1.5 rounded-lg text-gray-500 transition">연령별 검색어</button>
+        <button id="tab-saved" onclick="switchMainTab('saved')" class="py-1.5 rounded-lg text-gray-500 transition">⭐ 저장함 <span id="saved-count" class="text-indigo-600">(0)</span></button>
+      </div>
+
+      <!-- [이슈 탭 전용] 기간 & 카테고리 필터 -->
+      <div id="issue-filters">
+        <div class="grid grid-cols-3 gap-1 bg-gray-100 p-1 rounded-xl mb-2 text-center text-xs font-bold">
+          <button onclick="selectPeriod(this, '1일')" class="period-btn py-1.5 rounded-lg bg-indigo-600 text-white transition">1일</button>
+          <button onclick="selectPeriod(this, '1주일')" class="period-btn py-1.5 rounded-lg text-gray-600 transition">1주일</button>
+          <button onclick="selectPeriod(this, '1개월')" class="period-btn py-1.5 rounded-lg text-gray-600 transition">1개월</button>
+        </div>
+        <div class="flex space-x-2 overflow-x-auto no-scrollbar py-1 text-sm font-medium">
+          <button onclick="selectCategory(this, '경제')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-900 text-white transition">경제</button>
+          <button onclick="selectCategory(this, '정치')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-200 text-gray-700 transition">정치</button>
+          <button onclick="selectCategory(this, '사회')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-200 text-gray-700 transition">사회</button>
+          <button onclick="selectCategory(this, 'IT/과학')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-200 text-gray-700 transition">IT/과학</button>
+          <button onclick="selectCategory(this, '생활/문화')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-200 text-gray-700 transition">생활/문화</button>
+          <button onclick="selectCategory(this, '세계')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-200 text-gray-700 transition">세계</button>
+        </div>
+      </div>
+
+      <!-- [연령별 검색어 탭 전용] 연령대 필터 -->
+      <div id="trend-filters" class="hidden">
+        <div class="grid grid-cols-4 gap-1 bg-gray-100 p-1 rounded-xl mb-1 text-center text-xs font-bold">
+          <button onclick="selectAge(this, '10대')" class="age-btn py-2 rounded-lg bg-indigo-600 text-white">10대</button>
+          <button onclick="selectAge(this, '20대')" class="age-btn py-2 rounded-lg text-gray-600">20대</button>
+          <button onclick="selectAge(this, '30대')" class="age-btn py-2 rounded-lg text-gray-600">30대</button>
+          <button onclick="selectAge(this, '40대+')" class="age-btn py-2 rounded-lg text-gray-600">40대+</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨텐츠 영역 -->
+  <main class="max-w-md mx-auto px-4 pt-3">
+    
+    <!-- 상태 안내 배너 -->
+    <div id="status-banner" class="flex justify-between items-center bg-indigo-50 border border-indigo-100 px-3.5 py-2 rounded-xl mb-3 text-xs">
+      <span id="status-text" class="font-bold text-indigo-700">📊 [경제] 최근 1일간 실시간 이슈</span>
+      <span class="text-indigo-400 font-medium">TOP 10</span>
+    </div>
+
+    <!-- 1. 이슈 TOP 10 카드 리스트 -->
+    <section id="issue-section" class="space-y-4"></section>
+
+    <!-- 2. 연령대별 인기 검색어 TOP 10 리스트 -->
+    <section id="trend-section" class="hidden">
+      <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
+        <div class="flex justify-between items-center mb-3 pb-2 border-b">
+          <h2 id="age-title" class="font-bold text-base text-gray-800">🔥 10대 실시간 관심 검색어</h2>
+          <span class="text-xs text-indigo-600 font-medium">터치 시 뉴스 이동</span>
+        </div>
+        <ul id="trend-list" class="divide-y divide-gray-100 text-sm"></ul>
+      </div>
+    </section>
+
+    <!-- 3. ⭐ 내가 저장한 이슈 목록 섹션 -->
+    <section id="saved-section" class="hidden space-y-4"></section>
+
+  </main>
+
+  <script>
+    let currentPeriod = '1일';
+    let currentCategory = '경제';
+    let savedIssues = JSON.parse(localStorage.getItem('savedIssues') || '[]');
+    window.latestFetchedIssues = [];
+
+    // ★ 네이버 모바일 뉴스 검색창으로 바로 이동하는 함수
+    function openNewsSearch(keyword) {
+      const url = `https://m.search.naver.com/search.naver?where=m_news&query=${encodeURIComponent(keyword)}`;
+      window.open(url, '_blank');
+    }
+
+    // 파이썬 서버 미실행 시 대비용 기본 샘플 데이터베이스
+    const issueDatabase = {
+      '1일': {
+        '경제': [
+          {
+            id: '1d-eco-1', rank: 1, mentions: '14,200건',
+            title: '한국은행 기준금리 동결 결정과 환율 변동성 확대',
+            imgUrl: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=800&q=80',
+            summary: ['물가 안정세에도 가계부채 및 외환시장 불안을 고려해 기준금리 동결.', '원/달러 환율이 장중 높은 변동성을 보이며 수출입 기업 긴장감 고조.', '하반기 금리 인하 시점을 두고 시장 전문가들의 전망이 엇갈리는 상황.'],
+            bg: '미국 연준(Fed)과의 금리 격차가 유지되는 상황에서 섣부른 금리 인하는 외국인 자금 유출과 환율 상승을 부추길 수 있어 신중한 입장을 취하고 있습니다.',
+            terms: [{ name: '기준금리', desc: '중앙은행이 금융기관과 거래할 때 기준이 되는 정책 금리.' }, { name: '금리 역전', desc: '한국의 기준금리가 미국보다 낮아지는 현상으로 자본 유출 우려를 낳음.' }]
+          }
+        ]
+      }
+    };
+
+    const trendData = {
+      '10대': ['모의고사 등급컷', '신규 아이돌 컴백', '편의점 신상 간식', '게임 업데이트 패치', '고교학점제 개편', '체육대회 반티', '인스타 릴스 챌린지', '웹툰 신작 추천', '스터디카페 요금', '탕후루 칼로리'],
+      '20대': ['공채 채용 일정', '자취방 청년 전세대출', '토익 시험일정', '성수동 팝업스토어', '아이폰 신제품 사전예약', '해외여행 특가 항공권', '기후동행카드 신청', 'IT 부트캠프 후기', '프로야구 예매', '원달러 환율'],
+      '30대': ['기준금리 동결 전망', '신생아 특례대출 조건', '어린이집 입소대기', '미국주식 양도소득세', '아파트 청약 홈', '주말 가볼만한곳', '자동차보험 비교', '연말정산 소득공제', '이직 연봉협상', '로봇청소기 비교'],
+      '40대+': ['건강검진 대상자 조회', '국민연금 수령액 계산', '실비보험 청구방법', '국내 골프장 예약', '반도체 관련주 전망', '자녀 수시 입시요강', '종잣돈 굴리기 ETF', '고속도로 교통상황', '제철 보양식 레시피', '재산세 납부기간']
+    };
+
+    function getCurrentIssues() {
+      if (issueDatabase[currentPeriod] && issueDatabase[currentPeriod][currentCategory]) {
+        return issueDatabase[currentPeriod][currentCategory].map(item => ({
+          ...item, period: currentPeriod, category: currentCategory
+        }));
+      }
+      return [{
+        id: `${currentPeriod}-${currentCategory}-default`,
+        rank: 1, period: currentPeriod, category: currentCategory,
+        mentions: currentPeriod === '1일' ? '12,400건' : '78,900건',
+        title: `${currentCategory} 분야 ${currentPeriod} 핵심 트렌드 종합 분석`,
+        imgUrl: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=800&q=80',
+        summary: [
+          `최근 ${currentPeriod} 동안 [${currentCategory}] 분야에서 가장 주목받은 핵심 이슈입니다.`,
+          `파이썬 서버(server.py)를 실행하면 실제 네이버 뉴스 Top 10이 이곳에 표시됩니다.`,
+          `하단 [관련 뉴스 검색]을 누르면 네이버 최신 기사 목록으로 즉시 이동합니다.`
+        ],
+        bg: `파이썬 서버(server.py)를 재시작하면 기사 원문에서 추출한 심층 배경지식과 시사 용어 사전이 이곳에 표시됩니다.`,
+        terms: [{ name: `${currentCategory} 트렌드 지수`, desc: `${currentPeriod} 단위로 집계된 뉴스 언급량 및 검색 가중치 지표.` }]
+      }];
+    }
+
+    // ★ 기사와 100% 관련된 실제 뉴스 이미지를 삽화 스타일로 표시하는 함수
+    function createCardHTML(item, prefix) {
+      const isSaved = savedIssues.some(saved => saved.id === item.id);
+      const imgUrl = (item.imgUrl && item.imgUrl.startsWith('http'))
+        ? item.imgUrl
+        : 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=800&q=80';
+      const safeKeyword = item.title.replace(/'/g, "").replace(/"/g, "");
+
+      return `
+        <article class="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100">
+          <div class="p-4 pb-3">
+            <div class="flex justify-between items-center mb-1.5">
+              <div class="flex items-center space-x-2">
+                <span class="bg-indigo-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">TOP ${item.rank}</span>
+                <span class="text-xs text-gray-400 font-medium">${item.category} · ${item.period} (${item.mentions})</span>
+              </div>
+              <button onclick="toggleSaveIssue('${item.id}')" class="text-xs font-bold px-2.5 py-1 rounded-full border transition ${isSaved ? 'bg-amber-50 border-amber-300 text-amber-600' : 'bg-gray-50 border-gray-200 text-gray-500'}">
+                ${isSaved ? '⭐ 저장됨' : '☆ 저장'}
+              </button>
+            </div>
+            <h2 class="text-lg font-bold leading-snug text-gray-900">${item.title}</h2>
+          </div>
+
+          <!-- ★ 실제 기사 맞춤 이미지 + 에디토리얼 삽화풍 색감 보정 필터 -->
+          <div class="relative bg-indigo-50 h-52 flex items-center justify-center overflow-hidden">
+            <img src="${imgUrl}" alt="이슈 핵심 이미지" loading="lazy" referrerpolicy="no-referrer"
+                 style="filter: contrast(1.08) saturate(1.25);"
+                 class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"/>
+            <span class="absolute bottom-2 right-2 bg-indigo-900/75 backdrop-blur-sm text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
+              🖼️ 이슈 맞춤 시각자료
+            </span>
+          </div>
+
+          <div class="p-4">
+            <!-- ★ 기사 원문에서 직접 추출한 진짜 3줄 핵심 요약 -->
+            <div class="bg-gray-50 rounded-xl p-3 mb-3 border border-gray-100">
+              <p class="text-[11px] font-extrabold text-indigo-600 mb-1.5">📌 핵심 3줄 요약</p>
+              <ul class="text-xs text-gray-700 space-y-1.5 list-disc list-inside leading-relaxed">
+                ${item.summary.map(line => `<li>${line}</li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="toggleStudy('${prefix}-study-${item.id}')" class="py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-xl flex items-center justify-center transition">
+                📖 심층 배경지식 공부하기
+              </button>
+              <button onclick="openNewsSearch('${safeKeyword}')" class="py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs rounded-xl flex items-center justify-center transition">
+                🔍 관련 뉴스 검색 ↗
+              </button>
+            </div>
+
+            <!-- ★ 심도 있는 배경지식 & 다중 시사 용어 사전 -->
+            <div id="${prefix}-study-${item.id}" class="hidden mt-3 pt-3 border-t border-gray-100 text-sm space-y-3 bg-indigo-50/50 p-3.5 rounded-xl">
+              <div>
+                <h3 class="font-extrabold text-indigo-700 text-xs mb-1.5">💡 왜 중요할까요? (심층 배경 & 파급효과)</h3>
+                <p class="text-gray-700 text-xs leading-relaxed bg-white p-3 rounded-lg border border-indigo-100">${item.bg}</p>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-indigo-700 text-xs mb-1.5">📚 핵심 시사 용어 & 관전 포인트</h3>
+                <div class="bg-white p-3 rounded-lg border border-indigo-100 text-xs space-y-2">
+                  ${item.terms.map(t => `<p class="leading-relaxed"><strong class="text-indigo-600">• ${t.name}:</strong> ${t.desc}</p>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // 파이썬 서버(/api/issues)에서 실제 네이버 뉴스 TOP 10을 실시간으로 가져오는 함수
+    async function renderIssues() {
+      const container = document.getElementById('issue-section');
+      document.getElementById('status-text').innerText = `📊 [${currentCategory}] 최근 ${currentPeriod}간 실시간 이슈`;
+      container.innerHTML = `<div class="text-center py-10 text-gray-400 text-sm font-bold">🔄 실시간 뉴스를 불러오는 중입니다...</div>`;
+
+      try {
+        const res = await fetch(`/api/issues?period=${encodeURIComponent(currentPeriod)}&category=${encodeURIComponent(currentCategory)}`);
+        if (!res.ok) throw new Error('서버 응답 오류');
+        const issues = await res.json();
+        window.latestFetchedIssues = issues;
+        container.innerHTML = issues.map(item => createCardHTML(item, 'main')).join('');
+      } catch (err) {
+        const fallback = getCurrentIssues();
+        window.latestFetchedIssues = fallback;
+        container.innerHTML = fallback.map(item => createCardHTML(item, 'main')).join('');
+      }
+      updateSavedCount();
+    }
+
+    // 수동으로 서버의 최신 뉴스 크롤링 다시 요청하기
+    async function refreshServerNews() {
+      try {
+        document.getElementById('status-text').innerText = `🔄 네이버 최신 뉴스와 심층 해설을 새로 수집 중입니다...`;
+        await fetch('/api/refresh');
+        await renderIssues();
+      } catch (err) {
+        alert('파이썬 서버(server.py)가 실행 중일 때만 실시간 갱신이 가능합니다.');
+        renderIssues();
+      }
+    }
+
+    function toggleSaveIssue(id) {
+      const existingIndex = savedIssues.findIndex(item => item.id === id);
+      if (existingIndex > -1) {
+        savedIssues.splice(existingIndex, 1);
+      } else {
+        const currentList = (window.latestFetchedIssues && window.latestFetchedIssues.length > 0)
+          ? window.latestFetchedIssues
+          : getCurrentIssues();
+        const target = currentList.find(item => item.id === id);
+        if (target) savedIssues.unshift(target);
+      }
+      localStorage.setItem('savedIssues', JSON.stringify(savedIssues));
+
+      if (window.latestFetchedIssues && window.latestFetchedIssues.length > 0) {
+        document.getElementById('issue-section').innerHTML = window.latestFetchedIssues.map(item => createCardHTML(item, 'main')).join('');
+      } else {
+        renderIssues();
+      }
+      updateSavedCount();
+
+      if (!document.getElementById('saved-section').classList.contains('hidden')) {
+        renderSavedIssues();
+      }
+    }
+
+    function renderSavedIssues() {
+      const container = document.getElementById('saved-section');
+      updateSavedCount();
+      if (savedIssues.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-gray-100">
+            <p class="text-3xl mb-2">📂</p>
+            <p class="font-bold text-gray-700 mb-1">아직 저장한 이슈가 없습니다.</p>
+            <p class="text-xs text-gray-400">이슈 카드 우측 상단의 [☆ 저장] 버튼을 눌러<br>나중에 다시 볼 이슈를 모아보세요!</p>
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = savedIssues.map(item => createCardHTML(item, 'saved')).join('');
+    }
+
+    function updateSavedCount() {
+      document.getElementById('saved-count').innerText = `(${savedIssues.length})`;
+    }
+
+    function switchMainTab(tab) {
+      const isIssue = tab === 'issue';
+      const isTrend = tab === 'trend';
+      const isSaved = tab === 'saved';
+
+      document.getElementById('issue-section').classList.toggle('hidden', !isIssue);
+      document.getElementById('issue-filters').classList.toggle('hidden', !isIssue);
+      document.getElementById('status-banner').classList.toggle('hidden', !isIssue);
+      document.getElementById('trend-section').classList.toggle('hidden', !isTrend);
+      document.getElementById('trend-filters').classList.toggle('hidden', !isTrend);
+      document.getElementById('saved-section').classList.toggle('hidden', !isSaved);
+
+      document.getElementById('tab-issue').className = isIssue ? 'py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition' : 'py-1.5 rounded-lg text-gray-500 transition';
+      document.getElementById('tab-trend').className = isTrend ? 'py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition' : 'py-1.5 rounded-lg text-gray-500 transition';
+      document.getElementById('tab-saved').className = isSaved ? 'py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition' : 'py-1.5 rounded-lg text-gray-500 transition';
+
+      if (isTrend) renderTrends('10대');
+      if (isSaved) renderSavedIssues();
+    }
+
+    function toggleStudy(id) {
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    function selectPeriod(btn, period) {
+      currentPeriod = period;
+      document.querySelectorAll('.period-btn').forEach(b => b.className = 'period-btn py-1.5 rounded-lg text-gray-600 transition');
+      btn.className = 'period-btn py-1.5 rounded-lg bg-indigo-600 text-white transition';
+      renderIssues();
+    }
+
+    function selectCategory(btn, category) {
+      currentCategory = category;
+      document.querySelectorAll('.cat-btn').forEach(b => b.className = 'cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-200 text-gray-700 transition');
+      btn.className = 'cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-900 text-white transition';
+      renderIssues();
+    }
+
+    function selectAge(btn, age) {
+      document.querySelectorAll('.age-btn').forEach(b => b.className = 'age-btn py-2 rounded-lg text-gray-600');
+      btn.className = 'age-btn py-2 rounded-lg bg-indigo-600 text-white';
+      renderTrends(age);
+    }
+
+    function renderTrends(age) {
+      document.getElementById('age-title').innerText = `🔥 ${age} 인기 검색어 TOP 10`;
+      const list = document.getElementById('trend-list');
+      list.innerHTML = trendData[age].map((keyword, idx) => `
+        <li onclick="openNewsSearch('${keyword}')" class="py-3 flex items-center justify-between cursor-pointer hover:bg-indigo-50 px-2 rounded-lg transition">
+          <div class="flex items-center space-x-3">
+            <span class="w-6 text-center font-extrabold ${idx < 3 ? 'text-indigo-600' : 'text-gray-400'}">${idx + 1}</span>
+            <span class="font-medium text-gray-800">${keyword}</span>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600 font-bold">🔍 뉴스 보기 ↗</span>
+        </li>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderIssues();
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('install-btn').classList.remove('hidden');
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('install-btn').classList.add('hidden');
+      }
+      deferredPrompt = null;
+    }
+  </script>
+</body>
+</html>

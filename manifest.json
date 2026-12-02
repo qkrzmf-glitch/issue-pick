@@ -1,0 +1,22 @@
+{
+  "name": "이슈 픽 (Issue Pick) - 시사 학습",
+  "short_name": "이슈픽",
+  "description": "기간별·분야별 이슈 TOP 10 및 연령별 트렌드 학습 앱",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
