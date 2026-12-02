@@ -22,7 +22,6 @@ CATEGORIES = {
     "IT/과학": "105",
 }
 
-# 기사에 사진이 없거나 'N 뉴스' 기본 로고일 때 대체할 분야별 고화질 에디토리얼 이미지
 CATEGORY_FALLBACK_IMAGES = {
     "경제": (
         "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=800&q=80"
@@ -70,7 +69,6 @@ def init_db():
 
 
 def clean_sentence(s: str) -> str:
-  """기자 이름, 사진 설명(무신사 제공 등), 불필요한 기호를 깔끔하게 제거"""
   s = re.sub(
       r"\[.*?\]|\(.*?제공.*?\)|\(.*?AI\s*생성.*?\)|【.*?】|◆|▲|■|▷|▶", "", s
   )
@@ -79,7 +77,6 @@ def clean_sentence(s: str) -> str:
 
 
 def fetch_article_full(article_url: str, fallback_lede: str, cat_name: str):
-  """기사 원문에 접속하여 전체 문장 리스트와 고화질 이미지를 정확히 추출"""
   headers = {
       "User-Agent": (
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
@@ -90,7 +87,6 @@ def fetch_article_full(article_url: str, fallback_lede: str, cat_name: str):
     resp = requests.get(article_url, headers=headers, timeout=5)
     soup = BeautifulSoup(resp.text, "html.parser")
 
-    # 1. 이미지 추출 ('N 뉴스' 기본 파란 로고인 경우 걸러내고 고화질 이미지로 대체)
     og_img = soup.select_one('meta[property="og:image"]')
     img_url = og_img["content"] if og_img and og_img.get("content") else ""
     if (
@@ -101,14 +97,12 @@ def fetch_article_full(article_url: str, fallback_lede: str, cat_name: str):
     ):
       img_url = ""
 
-    # 2. 본문에서 사진 캡션(em.img_desc 등)을 완전히 제거한 뒤 순수 기사 본문만 추출
     body_el = soup.select_one("#dic_area") or soup.select_one("#articeBody")
     if body_el:
       for tag in body_el.select(
           "script, style, span.end_photo_org, em.img_desc, table, .media_end_linked_more"
       ):
         tag.decompose()
-      # 줄바꿈 기준으로 먼저 나누고 문장 분리
       full_text = body_el.get_text("\n", strip=True)
     else:
       full_text = fallback_lede
@@ -138,7 +132,6 @@ def fetch_article_full(article_url: str, fallback_lede: str, cat_name: str):
 
 
 def search_naver_encyclopedia(term: str) -> str:
-  """기사에 등장한 핵심 용어의 실제 뜻을 네이버 백과사전/지식백과에서 실시간 검색"""
   try:
     url = f"https://search.naver.com/search.naver?where=nexearch&query={urllib.parse.quote(term + ' 뜻 의미')}"
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
@@ -157,8 +150,6 @@ def search_naver_encyclopedia(term: str) -> str:
 
 
 def build_accurate_study_data(title: str, sentences: list, cat_name: str):
-  """엉뚱한 고정 문구 없이, 100% 해당 기사의 실제 문장들로만 요약·배경지식·핵심쟁점을 구성"""
-  # 1. 핵심 3줄 요약 (기사의 도입부 핵심 팩트 1~3번째 문장)
   summary_list = sentences[:3] if len(sentences) >= 3 else sentences[:]
   while len(summary_list) < 3:
     summary_list.append(
@@ -166,7 +157,6 @@ def build_accurate_study_data(title: str, sentences: list, cat_name: str):
         " 있습니다."
     )
 
-  # 2. 심층 배경지식 & 파급효과 (기사의 중·후반부에 나오는 '원인/배경/분석/전망' 문장만 정확히 추출!)
   remaining = sentences[3:] if len(sentences) > 3 else sentences
   bg_candidates = [
       s
@@ -200,11 +190,9 @@ def build_accurate_study_data(title: str, sentences: list, cat_name: str):
   else:
     bg_text = " ".join(summary_list[:2])
 
-  # 3. 기사에 실제로 등장한 핵심 키워드 / 용어 / 쟁점 문장 추출 (100% 기사 맞춤형)
   terms_list = []
   full_joined = title + " " + " ".join(sentences)
 
-  # (A) 기사 안에서 괄호로 설명된 전문 용어나 약어 자동 추출: 예) 인플레이션 감축법(IRA), 고대역폭메모리(HBM)
   bracket_terms = re.findall(
       r"([가-힣A-Za-z0-9\s]{2,14})\(([A-Za-z0-9가-힣\s·\-]{2,20})\)",
       full_joined,
@@ -218,7 +206,6 @@ def build_accurate_study_data(title: str, sentences: list, cat_name: str):
     ):
       continue
     if len(kor_c) >= 2 and not any(kor_c in t["name"] for t in terms_list):
-      # 해당 용어가 들어간 실제 기사 문장을 찾아 맥락 설명으로 제공
       matched_sent = next(
           (s for s in sentences if kor_c in s or in_c in s), ""
       )
@@ -236,7 +223,6 @@ def build_accurate_study_data(title: str, sentences: list, cat_name: str):
     if len(terms_list) >= 2:
       break
 
-  # (B) 기사의 작은따옴표('...') 강조 키워드 추출: 예) '한국판 IRA', '디지털자산기본법'
   quoted_keywords = re.findall(r"['‘]([가-힣A-Za-z0-9\s·]{2,15})['’]", title)
   for qk in quoted_keywords:
     qk_c = qk.strip()
@@ -244,7 +230,6 @@ def build_accurate_study_data(title: str, sentences: list, cat_name: str):
       matched_sent = next((s for s in sentences if qk_c in s), sentences[0])
       terms_list.append({"name": f"핵심 키워드: '{qk_c}'", "desc": matched_sent})
 
-  # (C) 기사의 '수치/데이터 변화' 및 '향후 전망/핵심 쟁점'을 기사 문장에서 직접 발췌하여 보충
   number_sent = next(
       (
           s
@@ -340,7 +325,6 @@ def update_daily_issues():
   cur = conn.cursor()
   today_str = datetime.now().strftime("%Y-%m-%d")
 
-  # 기존 데이터를 지우고 100% 기사 원문 맞춤형 데이터로 새로고침
   cur.execute("DELETE FROM news_issues WHERE created_at = ?", (today_str,))
 
   for cat_name, sid1 in CATEGORIES.items():
@@ -349,7 +333,6 @@ def update_daily_issues():
       issue_id = f"{today_str}-{sid1}-{idx+1}"
       title = art["title"]
 
-      # 1. 기사 본문 전체 문장들과 실제 사진 가져오기
       sentences, og_img = fetch_article_full(
           art["link"], art["lede"], cat_name
       )
@@ -359,7 +342,6 @@ def update_daily_issues():
           or CATEGORY_FALLBACK_IMAGES.get(cat_name, "")
       )
 
-      # 2. 오직 이 기사의 내용만으로 3줄 요약 + 심층 배경 + 핵심 용어/쟁점 구성 (엉뚱한 내용 원천 차단!)
       summary_list, bg_text, terms_list = build_accurate_study_data(
           title, sentences, cat_name
       )
@@ -440,7 +422,9 @@ def refresh_news():
   return {"status": "ok", "message": "최신 뉴스 심층 업데이트 완료"}
 
 
-@app.get("/")
+# ★ [핵심 해결!] 링크 접속("/")과 모바일 설치 앱 실행("/index.html") 모두 동일하게 메인 화면을 보여주도록 연결!
+@app.api_route("/", methods=["GET", "HEAD"])
+@app.api_route("/index.html", methods=["GET", "HEAD"])
 def serve_home():
   return FileResponse("index.html")
 
@@ -455,14 +439,21 @@ def serve_sw():
   return FileResponse("sw.js")
 
 
+# ★ 스마트폰 앱 아이콘 이미지 연결 (파일이 없을 경우에도 에러가 나지 않게 안전 처리)
 @app.get("/icon-192.png")
 def serve_icon_192():
-  return FileResponse("icon-192.png")
+  if os.path.exists("icon-192.png"):
+    return FileResponse("icon-192.png")
+  return JSONResponse(status_code=404, content={"detail": "Icon not uploaded"})
 
 
 @app.get("/icon-512.png")
 def serve_icon_512():
-  return FileResponse("icon-512.png")
+  if os.path.exists("icon-512.png"):
+    return FileResponse("icon-512.png")
+  if os.path.exists("icon-192.png"):
+    return FileResponse("icon-192.png")
+  return JSONResponse(status_code=404, content={"detail": "Icon not uploaded"})
 
 
 if __name__ == "__main__":
