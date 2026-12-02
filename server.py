@@ -455,5 +455,15 @@ def serve_sw():
   return FileResponse("sw.js")
 
 
+@app.get("/icon-192.png")
+def serve_icon_192():
+  return FileResponse("icon-192.png")
+
+
+@app.get("/icon-512.png")
+def serve_icon_512():
+  return FileResponse("icon-512.png")
+
+
 if __name__ == "__main__":
   uvicorn.run(app, host="0.0.0.0", port=8000)
