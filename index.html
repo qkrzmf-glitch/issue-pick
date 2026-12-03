@@ -3,15 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>이슈 픽(Issue Pick) - 뉴스 & 원주시 공고/고시</title>
-
+  <title>이슈 픽 - 뉴스 & 원주시 공고/고시</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#4f46e5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="이슈픽">
   <link rel="apple-touch-icon" href="icon-192.png">
-
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -23,31 +21,310 @@
 
   <header class="sticky top-0 z-30 bg-white shadow-sm">
     <div class="max-w-md mx-auto px-4 pt-3 pb-2">
-      
       <div class="flex justify-between items-center mb-2.5">
         <div class="flex items-center space-x-2">
           <h1 class="text-xl font-extrabold text-indigo-600">📌 이슈 픽</h1>
-          <button id="install-btn" onclick="installPWA()" class="hidden bg-indigo-50 text-indigo-600 border border-indigo-200 text-[11px] font-bold px-2 py-0.5 rounded-full">
-            📲 앱 설치
-          </button>
+          <button id="install-btn" onclick="installPWA()" class="hidden bg-indigo-50 text-indigo-600 border border-indigo-200 text-[11px] font-bold px-2 py-0.5 rounded-full">📲 앱 설치</button>
         </div>
-        <button onclick="refreshServerNews()" class="text-[11px] bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold px-2.5 py-1 rounded-full transition">
-          🔄 전체 새로고침
-        </button>
+        <button onclick="refreshServerNews()" class="text-[11px] bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold px-2.5 py-1 rounded-full">🔄 전체 새로고침</button>
       </div>
 
       <div class="grid grid-cols-4 gap-1 bg-gray-100 p-1 rounded-xl mb-2.5 text-[11px] font-bold text-center">
-        <button id="tab-issue" onclick="switchMainTab('issue')" class="py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition">이슈 TOP10</button>
-        <button id="tab-wonju" onclick="switchMainTab('wonju')" class="py-1.5 rounded-lg text-gray-500 transition">🏛️ 원주공고</button>
-        <button id="tab-trend" onclick="switchMainTab('trend')" class="py-1.5 rounded-lg text-gray-500 transition">실검 순위</button>
-        <button id="tab-saved" onclick="switchMainTab('saved')" class="py-1.5 rounded-lg text-gray-500 transition">⭐ 저장 <span id="saved-count" class="text-indigo-600">(0)</span></button>
+        <button id="tab-issue" onclick="switchMainTab('issue')" class="py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm">이슈 TOP10</button>
+        <button id="tab-wonju" onclick="switchMainTab('wonju')" class="py-1.5 rounded-lg text-gray-500">🏛️ 원주공고</button>
+        <button id="tab-trend" onclick="switchMainTab('trend')" class="py-1.5 rounded-lg text-gray-500">실검 순위</button>
+        <button id="tab-saved" onclick="switchMainTab('saved')" class="py-1.5 rounded-lg text-gray-500">⭐ 저장 <span id="saved-count" class="text-indigo-600">(0)</span></button>
       </div>
 
       <div id="issue-filters">
         <div class="grid grid-cols-3 gap-1 bg-gray-100 p-1 rounded-xl mb-2 text-center text-xs font-bold">
-          <button onclick="selectPeriod(this, '1일')" class="period-btn py-1.5 rounded-lg bg-indigo-600 text-white transition">1일</button>
-          <button onclick="selectPeriod(this, '1주일')" class="period-btn py-1.5 rounded-lg text-gray-600 transition">1주일</button>
-          <button onclick="selectPeriod(this, '1개월')" class="period-btn py-1.5 rounded-lg text-gray-600 transition">1개월</button>
+          <button onclick="selectPeriod(this, '1일')" class="period-btn py-1.5 rounded-lg bg-indigo-600 text-white">1일</button>
+          <button onclick="selectPeriod(this, '1주일')" class="period-btn py-1.5 rounded-lg text-gray-600">1주일</button>
+          <button onclick="selectPeriod(this, '1개월')" class="period-btn py-1.5 rounded-lg text-gray-600">1개월</button>
         </div>
         <div class="flex space-x-2 overflow-x-auto no-scrollbar py-1 text-sm font-medium">
-          <button onclick="selectCategory(this, '경제')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-90
+          <button onclick="selectCategory(this, '경제')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-900 text-white">경제</button>
+          <button onclick="selectCategory(this, '정치')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-200 text-gray-700">정치</button>
+          <button onclick="selectCategory(this, '사회')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-200 text-gray-700">사회</button>
+          <button onclick="selectCategory(this, 'IT/과학')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-200 text-gray-700">IT/과학</button>
+          <button onclick="selectCategory(this, '생활/문화')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-200 text-gray-700">생활/문화</button>
+          <button onclick="selectCategory(this, '세계')" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-200 text-gray-700">세계</button>
+        </div>
+      </div>
+
+      <div id="wonju-filters" class="hidden space-y-2 pb-1">
+        <div class="grid grid-cols-2 gap-1 bg-gray-100 p-1 rounded-xl text-center text-xs font-bold">
+          <button id="wj-btn-gonggo" onclick="selectWonjuBoard('공고')" class="py-2 rounded-lg bg-emerald-600 text-white">📢 원주시 공고 (실시간)</button>
+          <button id="wj-btn-gosi" onclick="selectWonjuBoard('고시')" class="py-2 rounded-lg text-gray-600">📜 원주시 고시·공시</button>
+        </div>
+        <div class="flex space-x-1.5">
+          <input id="wonju-search-input" type="text" placeholder="검색어 입력 (예: 폐기물, 도로, 건설, 도시계획)" onkeypress="if(event.key==='Enter') renderWonjuNotices()" class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-emerald-500"/>
+          <button onclick="renderWonjuNotices()" class="bg-emerald-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl">검색</button>
+        </div>
+      </div>
+
+      <div id="trend-filters" class="hidden">
+        <div class="grid grid-cols-4 gap-1 bg-gray-100 p-1 rounded-xl mb-1 text-center text-xs font-bold">
+          <button onclick="selectAge(this, '10대')" class="age-btn py-2 rounded-lg bg-indigo-600 text-white">10대</button>
+          <button onclick="selectAge(this, '20대')" class="age-btn py-2 rounded-lg text-gray-600">20대</button>
+          <button onclick="selectAge(this, '30대')" class="age-btn py-2 rounded-lg text-gray-600">30대</button>
+          <button onclick="selectAge(this, '40대+')" class="age-btn py-2 rounded-lg text-gray-600">40대+</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 pt-3">
+    <div id="status-banner" class="flex justify-between items-center bg-indigo-50 border border-indigo-100 px-3.5 py-2 rounded-xl mb-3 text-xs">
+      <span id="status-text" class="font-bold text-indigo-700">📊 [경제] 최근 1일간 실시간 이슈</span>
+      <span class="text-indigo-400 font-medium">TOP 10</span>
+    </div>
+
+    <section id="issue-section" class="space-y-4">
+      <div class="text-center py-10 text-gray-400 text-sm font-bold">🔄 실시간 뉴스를 불러오는 중입니다...</div>
+    </section>
+    <section id="wonju-section" class="hidden space-y-3"></section>
+    <section id="trend-section" class="hidden">
+      <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
+        <div class="flex justify-between items-center mb-3 pb-2 border-b">
+          <h2 id="age-title" class="font-bold text-base text-gray-800">🔥 10대 실시간 관심 검색어</h2>
+          <span class="text-xs text-indigo-600 font-medium">터치 시 뉴스 이동</span>
+        </div>
+        <ul id="trend-list" class="divide-y divide-gray-100 text-sm"></ul>
+      </div>
+    </section>
+    <section id="saved-section" class="hidden space-y-4"></section>
+  </main>
+
+  <script>
+    var currentPeriod = '1일';
+    var currentCategory = '경제';
+    var currentWonjuBoard = '공고';
+    var savedIssues = [];
+    try { savedIssues = JSON.parse(localStorage.getItem('savedIssues') || '[]'); } catch(e) { savedIssues = []; }
+    window.latestFetchedIssues = [];
+
+    function openNewsSearch(kw) {
+      window.open('https://m.search.naver.com/search.naver?where=m_news&query=' + encodeURIComponent(kw), '_blank');
+    }
+
+    var trendData = {
+      '10대': ['모의고사 등급컷', '신규 아이돌 컴백', '편의점 신상 간식', '게임 업데이트 패치', '고교학점제 개편', '체육대회 반티', '인스타 릴스 챌린지', '웹툰 신작 추천', '스터디카페 요금', '탕후루 칼로리'],
+      '20대': ['공채 채용 일정', '자취방 청년 전세대출', '토익 시험일정', '성수동 팝업스토어', '아이폰 신제품 사전예약', '해외여행 특가 항공권', '기후동행카드 신청', 'IT 부트캠프 후기', '프로야구 예매', '원달러 환율'],
+      '30대': ['기준금리 동결 전망', '신생아 특례대출 조건', '어린이집 입소대기', '미국주식 양도소득세', '아파트 청약 홈', '주말 가볼만한곳', '자동차보험 비교', '연말정산 소득공제', '이직 연봉협상', '로봇청소기 비교'],
+      '40대+': ['건강검진 대상자 조회', '국민연금 수령액 계산', '실비보험 청구방법', '국내 골프장 예약', '반도체 관련주 전망', '자녀 수시 입시요강', '종잣돈 굴리기 ETF', '고속도로 교통상황', '제철 보양식 레시피', '재산세 납부기간']
+    };
+
+    function createCardHTML(item, prefix) {
+      var isSaved = savedIssues.some(function(s) { return s.id === item.id; });
+      var imgUrl = (item.imgUrl && item.imgUrl.indexOf('http') === 0) ? item.imgUrl : 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=800&q=80';
+      var safeKw = (item.title || '').replace(/'/g, '').replace(/"/g, '');
+      var sumHTML = (item.summary || []).map(function(l) { return '<li>' + l + '</li>'; }).join('');
+      var termHTML = (item.terms || []).map(function(t) { return '<p class="leading-relaxed"><strong class="text-indigo-600">• ' + t.name + ':</strong> ' + t.desc + '</p>'; }).join('');
+
+      return '<article class="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100">' +
+        '<div class="p-4 pb-3"><div class="flex justify-between items-center mb-1.5">' +
+        '<div class="flex items-center space-x-2"><span class="bg-indigo-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">TOP ' + item.rank + '</span>' +
+        '<span class="text-xs text-gray-400 font-medium">' + item.category + ' · ' + item.period + ' (' + item.mentions + ')</span></div>' +
+        '<button onclick="toggleSaveIssue(\'' + item.id + '\')" class="text-xs font-bold px-2.5 py-1 rounded-full border ' + (isSaved ? 'bg-amber-50 border-amber-300 text-amber-600' : 'bg-gray-50 border-gray-200 text-gray-500') + '">' + (isSaved ? '⭐ 저장됨' : '☆ 저장') + '</button></div>' +
+        '<h2 class="text-lg font-bold leading-snug text-gray-900">' + item.title + '</h2></div>' +
+        '<div class="relative bg-indigo-50 h-52 flex items-center justify-center overflow-hidden">' +
+        '<img src="' + imgUrl + '" alt="이미지" loading="lazy" referrerpolicy="no-referrer" style="filter:contrast(1.08) saturate(1.25);" class="w-full h-full object-cover"/>' +
+        '<span class="absolute bottom-2 right-2 bg-indigo-900/75 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">🖼️ 이슈 맞춤 시각자료</span></div>' +
+        '<div class="p-4"><div class="bg-gray-50 rounded-xl p-3 mb-3 border border-gray-100">' +
+        '<p class="text-[11px] font-extrabold text-indigo-600 mb-1.5">📌 핵심 3줄 요약</p>' +
+        '<ul class="text-xs text-gray-700 space-y-1.5 list-disc list-inside leading-relaxed">' + sumHTML + '</ul></div>' +
+        '<div class="grid grid-cols-2 gap-2">' +
+        '<button onclick="toggleStudy(\'' + prefix + '-study-' + item.id + '\')" class="py-2.5 bg-indigo-50 text-indigo-700 font-bold text-xs rounded-xl">📖 심층 배경지식 공부하기</button>' +
+        '<button onclick="openNewsSearch(\'' + safeKw + '\')" class="py-2.5 bg-gray-100 text-gray-700 font-bold text-xs rounded-xl">🔍 관련 뉴스 검색 ↗</button></div>' +
+        '<div id="' + prefix + '-study-' + item.id + '" class="hidden mt-3 pt-3 border-t border-gray-100 text-sm space-y-3 bg-indigo-50/50 p-3.5 rounded-xl">' +
+        '<div><h3 class="font-extrabold text-indigo-700 text-xs mb-1.5">💡 사건의 발단 & 이전 경과</h3><p class="text-gray-700 text-xs leading-relaxed bg-white p-3 rounded-lg border border-indigo-100">' + item.bg + '</p></div>' +
+        '<div><h3 class="font-extrabold text-indigo-700 text-xs mb-1.5">📚 핵심 전문 용어 정의</h3><div class="bg-white p-3 rounded-lg border border-indigo-100 text-xs space-y-2">' + termHTML + '</div></div></div></div></article>';
+    }
+
+    async function renderIssues() {
+      var container = document.getElementById('issue-section');
+      document.getElementById('status-text').innerText = '📊 [' + currentCategory + '] 최근 ' + currentPeriod + '간 실시간 이슈';
+      container.innerHTML = '<div class="text-center py-10 text-gray-400 text-sm font-bold">🔄 실시간 뉴스를 불러오는 중입니다...</div>';
+      try {
+        var res = await fetch('/api/issues?period=' + encodeURIComponent(currentPeriod) + '&category=' + encodeURIComponent(currentCategory));
+        if (!res.ok) throw new Error('err');
+        var issues = await res.json();
+        window.latestFetchedIssues = issues;
+        container.innerHTML = issues.map(function(i) { return createCardHTML(i, 'main'); }).join('');
+      } catch (err) {
+        container.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-xs text-gray-500 border">데이터를 불러오는 중입니다. 상단 [🔄 전체 새로고침]을 눌러주세요.</div>';
+      }
+      updateSavedCount();
+    }
+
+    function selectWonjuBoard(bt) {
+      currentWonjuBoard = bt;
+      var isG = (bt === '공고');
+      document.getElementById('wj-btn-gonggo').className = isG ? 'py-2 rounded-lg bg-emerald-600 text-white' : 'py-2 rounded-lg text-gray-600';
+      document.getElementById('wj-btn-gosi').className = !isG ? 'py-2 rounded-lg bg-emerald-600 text-white' : 'py-2 rounded-lg text-gray-600';
+      renderWonjuNotices();
+    }
+
+    async function renderWonjuNotices() {
+      var container = document.getElementById('wonju-section');
+      var kw = document.getElementById('wonju-search-input').value.trim();
+      container.innerHTML = '<div class="text-center py-10 text-emerald-600 text-sm font-bold">🏛️ 원주시청 실시간 ' + currentWonjuBoard + ' 목록을 불러오는 중입니다...</div>';
+      try {
+        var res = await fetch('/api/wonju?board_type=' + encodeURIComponent(currentWonjuBoard) + '&keyword=' + encodeURIComponent(kw));
+        var list = await res.json();
+        if (!list || list.length === 0) {
+          container.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-xs text-gray-500 border">조회된 원주시 ' + currentWonjuBoard + ' 내역이 없습니다.</div>';
+          return;
+        }
+        container.innerHTML = list.map(function(item, idx) {
+          return '<article class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">' +
+            '<div class="flex justify-between items-center mb-1.5">' +
+            '<span class="bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">' + (item.noticeNo || ('원주시 ' + item.boardType)) + '</span>' +
+            '<span class="text-[11px] text-gray-400 font-medium">' + item.dept + ' · ' + item.date + '</span></div>' +
+            '<h2 class="text-base font-bold text-gray-900 leading-snug mb-3">' + item.title + '</h2>' +
+            '<div class="grid grid-cols-2 gap-2">' +
+            '<button onclick="loadWonjuDetail(\'' + item.bbsNo + '\',\'' + item.key + '\',\'' + item.nttNo + '\',\'wj-detail-' + idx + '\')" class="py-2 bg-emerald-50 text-emerald-700 font-bold text-xs rounded-xl">📋 요약·본문·첨부파일 보기</button>' +
+            '<a href="' + item.viewUrl + '" target="_blank" class="py-2 bg-gray-100 text-gray-700 font-bold text-xs rounded-xl flex items-center justify-center">🏛️ 원주시청 원문 ↗</a></div>' +
+            '<div id="wj-detail-' + idx + '" class="hidden mt-3 pt-3 border-t border-gray-100 space-y-3 bg-emerald-50/40 p-3 rounded-xl text-xs">' +
+            '<p class="text-gray-400 text-center py-2">🔄 공고문 내용과 첨부파일을 분석 중입니다...</p></div></article>';
+        }).join('');
+      } catch (e) {
+        container.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-xs text-red-500">원주시청 연결 중 오류가 발생했습니다.</div>';
+      }
+    }
+
+    async function loadWonjuDetail(bbsNo, key, nttNo, targetId) {
+      var box = document.getElementById(targetId);
+      if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      try {
+        var res = await fetch('/api/wonju/detail?bbsNo=' + bbsNo + '&key=' + key + '&nttNo=' + nttNo);
+        var d = await res.json();
+        var filesHTML = (d.files && d.files.length > 0)
+          ? d.files.map(function(f) {
+              return '<a href="' + f.url + '" target="_blank" class="flex items-center justify-between bg-white p-2.5 rounded-lg border border-emerald-200 text-emerald-700 font-semibold">' +
+                '<span class="truncate pr-2">📎 ' + f.name + '</span><span class="shrink-0 bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded">다운로드 ↓</span></a>';
+            }).join('')
+          : '<p class="text-gray-400 text-[11px]">첨부파일이 없거나 원문 페이지에서 열람 가능합니다.</p>';
+        var sumHTML = (d.summary || []).map(function(s) { return '<li>' + s + '</li>'; }).join('');
+        box.innerHTML = '<div><h3 class="font-extrabold text-emerald-700 mb-1">📌 공고/고시 3줄 핵심 요약</h3>' +
+          '<ul class="bg-white p-2.5 rounded-lg border border-emerald-100 space-y-1 list-disc list-inside text-gray-700">' + sumHTML + '</ul></div>' +
+          '<div><h3 class="font-extrabold text-emerald-700 mb-1">📂 첨부파일 다운로드</h3><div class="space-y-1.5">' + filesHTML + '</div></div>' +
+          '<div><h3 class="font-extrabold text-emerald-700 mb-1">📄 공고문 본문 상세 내용</h3>' +
+          '<div class="bg-white p-2.5 rounded-lg border border-emerald-100 text-gray-600 max-h-48 overflow-y-auto whitespace-pre-line">' + d.body + '</div></div>';
+      } catch (e) {
+        box.innerHTML = '<p class="text-red-500 text-center">상세 정보를 불러오지 못했습니다.</p>';
+      }
+    }
+
+    async function refreshServerNews() {
+      try { await fetch('/api/refresh'); } catch(e) {}
+      if (!document.getElementById('wonju-section').classList.contains('hidden')) renderWonjuNotices();
+      else renderIssues();
+    }
+
+    function toggleSaveIssue(id) {
+      var idx = savedIssues.findIndex(function(i) { return i.id === id; });
+      if (idx > -1) savedIssues.splice(idx, 1);
+      else {
+        var t = (window.latestFetchedIssues || []).find(function(i) { return i.id === id; });
+        if (t) savedIssues.unshift(t);
+      }
+      localStorage.setItem('savedIssues', JSON.stringify(savedIssues));
+      if (window.latestFetchedIssues && window.latestFetchedIssues.length > 0) {
+        document.getElementById('issue-section').innerHTML = window.latestFetchedIssues.map(function(i) { return createCardHTML(i, 'main'); }).join('');
+      }
+      updateSavedCount();
+      if (!document.getElementById('saved-section').classList.contains('hidden')) renderSavedIssues();
+    }
+
+    function renderSavedIssues() {
+      var c = document.getElementById('saved-section');
+      updateSavedCount();
+      if (savedIssues.length === 0) {
+        c.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center border border-gray-100"><p class="text-3xl mb-2">📂</p><p class="font-bold text-gray-700">아직 저장한 이슈가 없습니다.</p></div>';
+        return;
+      }
+      c.innerHTML = savedIssues.map(function(i) { return createCardHTML(i, 'saved'); }).join('');
+    }
+
+    function updateSavedCount() {
+      document.getElementById('saved-count').innerText = '(' + savedIssues.length + ')';
+    }
+
+    function switchMainTab(tab) {
+      var isI = (tab === 'issue'), isW = (tab === 'wonju'), isT = (tab === 'trend'), isS = (tab === 'saved');
+      document.getElementById('issue-section').classList.toggle('hidden', !isI);
+      document.getElementById('issue-filters').classList.toggle('hidden', !isI);
+      document.getElementById('status-banner').classList.toggle('hidden', !isI);
+      document.getElementById('wonju-section').classList.toggle('hidden', !isW);
+      document.getElementById('wonju-filters').classList.toggle('hidden', !isW);
+      document.getElementById('trend-section').classList.toggle('hidden', !isT);
+      document.getElementById('trend-filters').classList.toggle('hidden', !isT);
+      document.getElementById('saved-section').classList.toggle('hidden', !isS);
+
+      document.getElementById('tab-issue').className = isI ? 'py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm' : 'py-1.5 rounded-lg text-gray-500';
+      document.getElementById('tab-wonju').className = isW ? 'py-1.5 rounded-lg bg-white text-emerald-600 shadow-sm' : 'py-1.5 rounded-lg text-gray-500';
+      document.getElementById('tab-trend').className = isT ? 'py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm' : 'py-1.5 rounded-lg text-gray-500';
+      document.getElementById('tab-saved').className = isS ? 'py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm' : 'py-1.5 rounded-lg text-gray-500';
+
+      if (isW) renderWonjuNotices();
+      if (isT) renderTrends('10대');
+      if (isS) renderSavedIssues();
+    }
+
+    function toggleStudy(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function selectPeriod(btn, p) {
+      currentPeriod = p;
+      document.querySelectorAll('.period-btn').forEach(function(b) { b.className = 'period-btn py-1.5 rounded-lg text-gray-600'; });
+      btn.className = 'period-btn py-1.5 rounded-lg bg-indigo-600 text-white';
+      renderIssues();
+    }
+
+    function selectCategory(btn, c) {
+      currentCategory = c;
+      document.querySelectorAll('.cat-btn').forEach(function(b) { b.className = 'cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-200 text-gray-700'; });
+      btn.className = 'cat-btn shrink-0 px-3.5 py-1.5 rounded-full bg-gray-900 text-white';
+      renderIssues();
+    }
+
+    function selectAge(btn, age) {
+      document.querySelectorAll('.age-btn').forEach(function(b) { b.className = 'age-btn py-2 rounded-lg text-gray-600'; });
+      btn.className = 'age-btn py-2 rounded-lg bg-indigo-600 text-white';
+      renderTrends(age);
+    }
+
+    function renderTrends(age) {
+      document.getElementById('age-title').innerText = '🔥 ' + age + ' 인기 검색어 TOP 10';
+      document.getElementById('trend-list').innerHTML = trendData[age].map(function(kw, idx) {
+        return '<li onclick="openNewsSearch(\'' + kw + '\')" class="py-3 flex items-center justify-between cursor-pointer hover:bg-indigo-50 px-2 rounded-lg">' +
+          '<div class="flex items-center space-x-3"><span class="w-6 text-center font-extrabold ' + (idx < 3 ? 'text-indigo-600' : 'text-gray-400') + '">' + (idx + 1) + '</span>' +
+          '<span class="font-medium text-gray-800">' + kw + '</span></div>' +
+          '<span class="text-xs px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600 font-bold">🔍 뉴스 보기 ↗</span></li>';
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', function() { renderIssues(); });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() { navigator.serviceWorker.register('./sw.js').catch(function(){}); });
+    }
+    var deferredPrompt;
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault(); deferredPrompt = e;
+      document.getElementById('install-btn').classList.remove('hidden');
+    });
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      var res = await deferredPrompt.userChoice;
+      if (res.outcome === 'accepted') document.getElementById('install-btn').classList.add('hidden');
+      deferredPrompt = null;
+    }
+  </script>
+</body>
+</html>
