@@ -1,12 +1,17 @@
 from datetime import datetime, timedelta
+import io
 import json
 import os
 import re
 import sqlite3
 import urllib.parse
+import xml.etree.ElementTree as ET
+import zipfile
+import zlib
 from bs4 import BeautifulSoup
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse
+import olefile
 import requests
 import uvicorn
 
@@ -278,6 +283,65 @@ def ensure_period_data(period: str, category: str):
   conn.close()
 
 
+# ★ [핵심 업그레이드] HWP / HWPX 첨부파일을 앱 안에서 바로 읽을 수 있도록 텍스트 자동 해독!
+def extract_text_from_hwp_bytes(file_bytes: bytes) -> str:
+  # 1. 최신 개방형 한글(.hwpx - ZIP+XML 구조) 해독 시도
+  if zipfile.is_zipfile(io.BytesIO(file_bytes)):
+    try:
+      texts = []
+      with zipfile.ZipFile(io.BytesIO(file_bytes)) as zf:
+        for name in sorted(zf.namelist()):
+          if "section" in name.lower() and name.endswith(".xml"):
+            xml_data = zf.read(name)
+            root = ET.fromstring(xml_data)
+            for elem in root.iter():
+              if elem.text and elem.text.strip():
+                texts.append(elem.text.strip())
+      if texts:
+        return "\n".join(texts)
+    except Exception:
+      pass
+
+  # 2. 일반 한글(.hwp - OLE 복합문서 구조) 해독 시도
+  try:
+    if olefile.isOleFile(io.BytesIO(file_bytes)):
+      ole = olefile.OleFileIO(io.BytesIO(file_bytes))
+      # (A) PrvText(미리보기 텍스트 스트림) 우선 추출 -> 가장 빠르고 깨끗함
+      if ole.exists("PrvText"):
+        prv_data = ole.openstream("PrvText").read()
+        prv_text = prv_data.decode("utf-16-le", errors="ignore")
+        prv_text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", prv_text).strip()
+        if len(prv_text) > 30:
+          ole.close()
+          return prv_text
+
+      # (B) BodyText/Section0 본문 압축 스트림 직접 해독
+      header = ole.openstream("FileHeader").read()
+      is_compressed = (header[36] & 1) == 1
+      body_texts = []
+      for entry in ole.listdir():
+        if entry[0] == "BodyText":
+          data = ole.openstream(entry).read()
+          if is_compressed:
+            try:
+              data = zlib.decompress(data, -15)
+            except Exception:
+              continue
+          decoded = data.decode("utf-16-le", errors="ignore")
+          # 한글, 영문, 숫자, 기본 문장부호만 깨끗하게 추출
+          cleaned = re.findall(r"[가-힣A-Za-z0-9\s.,()\-~:%㎡·'\"\[\]/]+", decoded)
+          for chunk in cleaned:
+            c_str = re.sub(r"\s+", " ", chunk).strip()
+            if len(c_str) >= 6:
+              body_texts.append(c_str)
+      ole.close()
+      if body_texts:
+        return "\n".join(body_texts)
+  except Exception:
+    pass
+  return ""
+
+
 WONJU_BOARDS = {
     "공고": {"bbsNo": "140", "key": "216"},
     "고시": {"bbsNo": "141", "key": "217"},
@@ -354,30 +418,18 @@ def fetch_wonju_detail(bbs_no: str, key_no: str, ntt_no: str):
     resp = requests.get(view_url, headers=PC_HEADERS, timeout=6)
     soup = BeautifulSoup(resp.text, "html.parser")
 
-    content_el = soup.select_one("td.bbs_content, .bbs_content, .p-table__content, #bbs_ntt_cn, .ntt_cn_container, tbody")
+    # 1. 웹페이지 본문 추출
+    content_el = soup.select_one("td.bbs_content, .bbs_content, .p-table__content, #bbs_ntt_cn, .ntt_cn_container")
     raw_text = ""
     if content_el:
       for tag in content_el.select("script, style"):
         tag.decompose()
       raw_text = content_el.get_text("\n", strip=True)
 
-    lines = [
-        re.sub(r"\s+", " ", ln).strip()
-        for ln in raw_text.split("\n")
-        if len(ln.strip()) >= 6
-        and not any(skip in ln for skip in ["이전글", "다음글", "목록보기", "담당부서", "최종수정일", "공공누리"])
-    ]
-
-    summary_3 = []
-    for ln in lines:
-      if 15 <= len(ln) <= 160 and len(summary_3) < 3:
-        summary_3.append(ln)
-    while len(summary_3) < 3:
-      summary_3.append("상세 공고문 및 고시 조서는 아래 첨부파일(HWP/PDF)에서 확인하실 수 있습니다.")
-
+    # 2. 첨부파일 다운로드 링크 & 원주시청 공식 [바로보기] 웹뷰어 링크 동시 추출
     files = []
     seen_fUrls = set()
-    for a in soup.select("a[href*='downloadBbsFile.do'], a[href*='FileDown'], .file a, td.file a"):
+    for a in soup.select("a[href*='downloadBbsFile.do'], a[href*='FileDown']"):
       f_name = re.sub(r"\s+", " ", a.get_text(" ", strip=True)).replace("바로보기", "").strip()
       f_href = a.get("href", "")
       if not f_href or "javascript" in f_href.lower():
@@ -385,14 +437,63 @@ def fetch_wonju_detail(bbs_no: str, key_no: str, ntt_no: str):
       full_f_url = urllib.parse.urljoin("https://www.wonju.go.kr/www/", f_href)
       if full_f_url not in seen_fUrls and len(f_name) >= 2:
         seen_fUrls.add(full_f_url)
-        files.append({"name": f_name, "url": full_f_url})
+        # 바로 옆에 원주시청 공식 미리보기(Preview) 버튼이 있는지 확인
+        preview_url = ""
+        parent = a.parent
+        if parent:
+          prev_a = parent.select_one("a[href*='preview'], a[href*=' docViewer'], a[onclick*='preview'], a[title*='새창']")
+          if prev_a and prev_a.get("href") and not prev_a.get("href").startswith("javascript"):
+            preview_url = urllib.parse.urljoin("https://www.wonju.go.kr/www/", prev_a.get("href"))
+        files.append({"name": f_name, "url": full_f_url, "previewUrl": preview_url})
 
-    full_body = "\n".join(lines[:25]) if lines else "본문 내용이 첨부파일(공고문/고시문) 형태로 제공되는 게시물입니다."
-    return {"summary": summary_3[:3], "body": full_body, "files": files, "viewUrl": view_url}
+    # 3. ★ 첨부된 HWP / HWPX 파일이 있으면 파이썬이 직접 다운로드해 공고문 텍스트 자동 추출!
+    hwp_extracted_text = ""
+    for f in files:
+      fname_lower = f["name"].lower()
+      if ".hwp" in fname_lower:
+        try:
+          f_resp = requests.get(f["url"], headers=PC_HEADERS, timeout=5)
+          if f_resp.status_code == 200 and len(f_resp.content) < 8 * 1024 * 1024:
+            hwp_extracted_text = extract_text_from_hwp_bytes(f_resp.content)
+            if len(hwp_extracted_text) > 30:
+              break
+        except Exception:
+          continue
+
+    combined_text = (raw_text + "\n" + hwp_extracted_text).strip()
+    lines = [
+        re.sub(r"\s+", " ", ln).strip()
+        for ln in combined_text.split("\n")
+        if len(ln.strip()) >= 6
+        and not any(skip in ln for skip in ["이전글", "다음글", "목록보기", "담당부서", "최종수정일", "공공누리"])
+    ]
+
+    # 중복 줄 제거
+    unique_lines = []
+    for ln in lines:
+      if ln not in unique_lines:
+        unique_lines.append(ln)
+
+    summary_3 = []
+    for ln in unique_lines:
+      if 15 <= len(ln) <= 150 and len(summary_3) < 3:
+        summary_3.append(ln)
+    while len(summary_3) < 3:
+      summary_3.append("하단 첨부파일 또는 공고문 본문에서 세부 일정과 내역을 확인하실 수 있습니다.")
+
+    full_body = "\n\n".join(unique_lines[:40]) if unique_lines else "첨부된 도면/문서 파일을 확인해 주세요."
+    return {
+        "summary": summary_3[:3],
+        "body": full_body,
+        "hwpExtracted": bool(hwp_extracted_text),
+        "files": files,
+        "viewUrl": view_url,
+    }
   except Exception:
     return {
         "summary": ["원주시청 홈페이지에서 상세 내용을 불러올 수 있습니다."],
         "body": "상세 본문은 원문 링크 또는 첨부파일을 확인해 주세요.",
+        "hwpExtracted": False,
         "files": [],
         "viewUrl": view_url,
     }
@@ -401,7 +502,7 @@ def fetch_wonju_detail(bbs_no: str, key_no: str, ntt_no: str):
 @app.on_event("startup")
 def startup_event():
   init_db()
-  print("✅ 초경량 뉴스 + 원주시 공고/고시 서버 시작 완료!")
+  print("✅ 초경량 뉴스 + 원주시 HWP 자동해독 서버 시작 완료!")
 
 
 @app.get("/api/issues")
@@ -424,7 +525,6 @@ def get_issues(period: str = "1일", category: str = "경제"):
   rows = cur.fetchall()
   conn.close()
 
-  # ★ [핵심 버그 수정 완료!] r[0] ~ r[6] 인덱스를 정확히 지정하여 500 에러 완벽 해결!
   result = []
   for idx, r in enumerate(rows):
     result.append({

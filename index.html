@@ -184,16 +184,17 @@
             '<span class="text-[11px] text-gray-400 font-medium">' + item.dept + ' · ' + item.date + '</span></div>' +
             '<h2 class="text-base font-bold text-gray-900 leading-snug mb-3">' + item.title + '</h2>' +
             '<div class="grid grid-cols-2 gap-2">' +
-            '<button onclick="loadWonjuDetail(\'' + item.bbsNo + '\',\'' + item.key + '\',\'' + item.nttNo + '\',\'wj-detail-' + idx + '\')" class="py-2 bg-emerald-50 text-emerald-700 font-bold text-xs rounded-xl">📋 요약·본문·첨부파일 보기</button>' +
+            '<button onclick="loadWonjuDetail(\'' + item.bbsNo + '\',\'' + item.key + '\',\'' + item.nttNo + '\',\'wj-detail-' + idx + '\')" class="py-2 bg-emerald-50 text-emerald-700 font-bold text-xs rounded-xl">📋 요약·HWP본문·첨부 보기</button>' +
             '<a href="' + item.viewUrl + '" target="_blank" class="py-2 bg-gray-100 text-gray-700 font-bold text-xs rounded-xl flex items-center justify-center">🏛️ 원주시청 원문 ↗</a></div>' +
             '<div id="wj-detail-' + idx + '" class="hidden mt-3 pt-3 border-t border-gray-100 space-y-3 bg-emerald-50/40 p-3 rounded-xl text-xs">' +
-            '<p class="text-gray-400 text-center py-2">🔄 공고문 내용과 첨부파일을 분석 중입니다...</p></div></article>';
+            '<p class="text-gray-400 text-center py-2">🔄 HWP 첨부파일과 공고문 내용을 해독 중입니다...</p></div></article>';
         }).join('');
       } catch (e) {
         container.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-xs text-red-500">원주시청 연결 중 오류가 발생했습니다.</div>';
       }
     }
 
+    // ★ HWP 자동 해독 배지 및 [👁️ 바로보기] / [다운로드 ↓] 버튼이 모두 적용된 상세 함수
     async function loadWonjuDetail(bbsNo, key, nttNo, targetId) {
       var box = document.getElementById(targetId);
       if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
@@ -201,18 +202,21 @@
       try {
         var res = await fetch('/api/wonju/detail?bbsNo=' + bbsNo + '&key=' + key + '&nttNo=' + nttNo);
         var d = await res.json();
+        var badge = d.hwpExtracted ? '<span class="ml-1.5 bg-emerald-100 text-emerald-800 text-[10px] px-2 py-0.5 rounded-full font-bold">✅ HWP 파일 자동 해독됨</span>' : '';
         var filesHTML = (d.files && d.files.length > 0)
           ? d.files.map(function(f) {
-              return '<a href="' + f.url + '" target="_blank" class="flex items-center justify-between bg-white p-2.5 rounded-lg border border-emerald-200 text-emerald-700 font-semibold">' +
-                '<span class="truncate pr-2">📎 ' + f.name + '</span><span class="shrink-0 bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded">다운로드 ↓</span></a>';
+              var prevBtn = f.previewUrl ? '<a href="' + f.previewUrl + '" target="_blank" class="shrink-0 bg-indigo-600 text-white text-[10px] px-2 py-1 rounded mr-1">👁️ 바로보기</a>' : '';
+              return '<div class="flex items-center justify-between bg-white p-2.5 rounded-lg border border-emerald-200 text-emerald-700 font-semibold">' +
+                '<span class="truncate pr-2">📎 ' + f.name + '</span><div class="flex items-center shrink-0">' + prevBtn +
+                '<a href="' + f.url + '" target="_blank" class="bg-emerald-600 text-white text-[10px] px-2 py-1 rounded">다운로드 ↓</a></div></div>';
             }).join('')
           : '<p class="text-gray-400 text-[11px]">첨부파일이 없거나 원문 페이지에서 열람 가능합니다.</p>';
         var sumHTML = (d.summary || []).map(function(s) { return '<li>' + s + '</li>'; }).join('');
         box.innerHTML = '<div><h3 class="font-extrabold text-emerald-700 mb-1">📌 공고/고시 3줄 핵심 요약</h3>' +
-          '<ul class="bg-white p-2.5 rounded-lg border border-emerald-100 space-y-1 list-disc list-inside text-gray-700">' + sumHTML + '</ul></div>' +
-          '<div><h3 class="font-extrabold text-emerald-700 mb-1">📂 첨부파일 다운로드</h3><div class="space-y-1.5">' + filesHTML + '</div></div>' +
-          '<div><h3 class="font-extrabold text-emerald-700 mb-1">📄 공고문 본문 상세 내용</h3>' +
-          '<div class="bg-white p-2.5 rounded-lg border border-emerald-100 text-gray-600 max-h-48 overflow-y-auto whitespace-pre-line">' + d.body + '</div></div>';
+          '<ul class="bg-white p-2.5 rounded-lg border border-emerald-100 space-y-1 list-disc list-inside text-gray-700 leading-relaxed">' + sumHTML + '</ul></div>' +
+          '<div><h3 class="font-extrabold text-emerald-700 mb-1">📄 공고문 및 HWP 첨부파일 본문 ' + badge + '</h3>' +
+          '<div class="bg-white p-3 rounded-lg border border-emerald-100 text-gray-700 max-h-60 overflow-y-auto whitespace-pre-line leading-relaxed">' + d.body + '</div></div>' +
+          '<div><h3 class="font-extrabold text-emerald-700 mb-1">📂 첨부파일 원본</h3><div class="space-y-1.5">' + filesHTML + '</div></div>';
       } catch (e) {
         box.innerHTML = '<p class="text-red-500 text-center">상세 정보를 불러오지 못했습니다.</p>';
       }
