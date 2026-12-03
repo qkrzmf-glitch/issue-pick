@@ -43,134 +43,96 @@ CATEGORY_FALLBACK_IMAGES = {
     ),
 }
 
-# ★ 기사에 등장하는 전문 용어 정밀 사전
 CORE_TERM_DICT = {
     "세액공제": (
-        "산출된 세금에서 일정 금액을 직접 깎아주는 제도로, 기업의 설비 투자나"
-        " 국내 생산을 유도하는 핵심 세제 혜택."
+        "산출된 세금에서 일정 금액을 직접 깎아주는 제도로, 기업의 설비 투자나 국내 생산을 유도하는 핵심 세제 혜택."
     ),
     "단체교섭": (
-        "노동조합이 사용자(회사)와 임금, 근로시간, 복지 등 근로조건에 관해"
-        " 협상하고 합의하는 법적 절차."
+        "노동조합이 사용자(회사)와 임금, 근로시간, 복지 등 근로조건에 관해 협상하고 합의하는 법적 절차."
     ),
     "잠정합의안": (
-        "노사 대표단이 교섭 끝에 일차적으로 도출한 합의안으로, 조합원 찬반"
-        " 투표를 통과해야 최종 확정됨."
+        "노사 대표단이 교섭 끝에 일차적으로 도출한 합의안으로, 조합원 찬반 투표를 통과해야 최종 확정됨."
     ),
     "파업": (
-        "노동자들이 근로조건 개선이나 요구사항 관철을 위해 집단적으로 업무를"
-        " 중단하는 쟁의행위."
+        "노동자들이 근로조건 개선이나 요구사항 관철을 위해 집단적으로 업무를 중단하는 쟁의행위."
     ),
     "기준금리": (
-        "한국은행이 금융기관과 거래할 때 기준이 되는 정책 금리로, 시중 예금·대출"
-        " 금리의 뿌리가 됨."
+        "한국은행이 금융기관과 거래할 때 기준이 되는 정책 금리로, 시중 예금·대출 금리의 뿌리가 됨."
     ),
     "환율": (
-        "자국 화폐(원화)와 외국 화폐(달러 등)의 교환 비율로, 수출입 기업의"
-        " 채산성과 수입 물가에 직결됨."
+        "자국 화폐(원화)와 외국 화폐(달러 등)의 교환 비율로, 수출입 기업의 채산성과 수입 물가에 직결됨."
     ),
     "인플레이션": (
-        "통화량 팽창이나 원자재 가격 상승 등으로 화폐 가치가 떨어지고 전반적인"
-        " 물가가 지속적으로 오르는 현상."
+        "통화량 팽창이나 원자재 가격 상승 등으로 화폐 가치가 떨어지고 전반적인 물가가 지속적으로 오르는 현상."
     ),
     "IRA": (
-        "미국의 '인플레이션 감축법'으로, 자국 및 우방국에서 생산·조립된"
-        " 전기차·배터리에만 보조금과 세액공제를 주는 법안."
+        "미국의 '인플레이션 감축법'으로, 자국 및 우방국에서 생산·조립된 전기차·배터리에만 보조금과 세액공제를 주는 법안."
     ),
     "보조금": (
-        "정부가 특정 산업 육성이나 물가 안정, 친환경 보급 등을 목적으로 기업이나"
-        " 소비자에게 지원하는 자금."
+        "정부가 특정 산업 육성이나 물가 안정, 친환경 보급 등을 목적으로 기업이나 소비자에게 지원하는 자금."
     ),
     "관세": (
-        "국가 간 무역에서 국경을 통과하는 수입 물품에 부과하는 세금으로, 자국"
-        " 산업 보호 수단으로 활용됨."
+        "국가 간 무역에서 국경을 통과하는 수입 물품에 부과하는 세금으로, 자국 산업 보호 수단으로 활용됨."
     ),
     "무역수지": (
-        "일정 기간 한 나라의 상품 수출액에서 수입액을 뺀 차액으로, 수출이 많으면"
-        " 흑자, 수입이 많으면 적자라고 함."
+        "일정 기간 한 나라의 상품 수출액에서 수입액을 뺀 차액으로, 수출이 많으면 흑자, 수입이 많으면 적자라고 함."
     ),
     "HBM": (
-        "고대역폭메모리(High Bandwidth Memory)로, 여러 개의 D램을 수직으로 쌓아"
-        " AI 데이터 처리 속도를 극대화한 차세대 반도체."
+        "고대역폭메모리(High Bandwidth Memory)로, 여러 개의 D램을 수직으로 쌓아 AI 데이터 처리 속도를 극대화한 차세대 반도체."
     ),
     "파운드리": (
-        "반도체 설계 전문 기업으로부터 도면을 받아 생산만 전담하는 반도체 위탁"
-        " 제조 산업."
+        "반도체 설계 전문 기업으로부터 도면을 받아 생산만 전담하는 반도체 위탁 제조 산업."
     ),
     "온디바이스": (
-        "외부 클라우드 서버를 거치지 않고 스마트폰·PC 등 기기 자체 칩셋에서"
-        " AI 연산을 직접 처리하는 기술."
+        "외부 클라우드 서버를 거치지 않고 스마트폰·PC 등 기기 자체 칩셋에서 AI 연산을 직접 처리하는 기술."
     ),
     "DSR": (
-        "총부채원리금상환비율로, 대출자의 연간 소득 대비 모든 대출의 원금과"
-        " 이자 상환액이 차지하는 비율."
+        "총부채원리금상환비율로, 대출자의 연간 소득 대비 모든 대출의 원금과 이자 상환액이 차지하는 비율."
     ),
     "전세대출": (
-        "주택 임차인이 전세 보증금을 마련하기 위해 은행 및 보증기관의 보증을"
-        " 통해 빌리는 주택금융 자금."
+        "주택 임차인이 전세 보증금을 마련하기 위해 은행 및 보증기관의 보증을 통해 빌리는 주택금융 자금."
     ),
     "공매도": (
-        "주가가 하락할 것을 예상하고 주식을 빌려서 먼저 판 뒤, 나중에 싼값에"
-        " 사서 갚아 차익을 얻는 투자 기법."
+        "주가가 하락할 것을 예상하고 주식을 빌려서 먼저 판 뒤, 나중에 싼값에 사서 갚아 차익을 얻는 투자 기법."
     ),
     "상법": (
-        "기업의 지배구조, 주주 권리, 이사의 충실 의무 등 상거래와 회사 운영의"
-        " 기본 원칙을 규정한 법률."
+        "기업의 지배구조, 주주 권리, 이사의 충실 의무 등 상거래와 회사 운영의 기본 원칙을 규정한 법률."
     ),
     "본회의": (
-        "국회의원 전원으로 구성되어 상임위원회를 통과한 법률안이나 예산안을"
-        " 최종 심의·표결하는 최고 의결 회의."
+        "국회의원 전원으로 구성되어 상임위원회를 통과한 법률안이나 예산안을 최종 심의·표결하는 최고 의결 회의."
     ),
     "추경": (
-        "추가경정예산의 줄임말로, 이미 확정된 본예산에 경기 침체나 재난 등"
-        " 부득이한 사유가 생겼을 때 추가로 편성하는 예산."
+        "추가경정예산의 줄임말로, 이미 확정된 본예산에 경기 침체나 재난 등 부득이한 사유가 생겼을 때 추가로 편성하는 예산."
     ),
     "특검": (
-        "특별검사의 줄임말로, 고위 공직자 비리나 정치적 중대 사건을 기존 검찰과"
-        " 독립하여 수사하도록 임명된 검사."
+        "특별검사의 줄임말로, 고위 공직자 비리나 정치적 중대 사건을 기존 검찰과 독립하여 수사하도록 임명된 검사."
     ),
     "탄핵": (
-        "일반 사법 절차로 처벌하기 어려운 고위 공직자나 법관이 중대한 위법을"
-        " 저질렀을 때 국회가 파면을 소추하는 제도."
+        "일반 사법 절차로 처벌하기 어려운 고위 공직자나 법관이 중대한 위법을 저질렀을 때 국회가 파면을 소추하는 제도."
     ),
     "구속영장": (
-        "범죄 혐의가 중대하고 증거인멸이나 도주 우려가 있는 피의자를 강제로"
-        " 구금하기 위해 법원이 발부하는 명령서."
+        "범죄 혐의가 중대하고 증거인멸이나 도주 우려가 있는 피의자를 강제로 구금하기 위해 법원이 발부하는 명령서."
     ),
     "기소": (
-        "검사가 범죄 혐의가 있다고 판단되는 피의자에 대해 법원에 정식 재판을"
-        " 청구하는 절차."
+        "검사가 범죄 혐의가 있다고 판단되는 피의자에 대해 법원에 정식 재판을 청구하는 절차."
     ),
     "의대증원": (
-        "필수의료 및 지역의료 인력 부족을 해결하기 위해 의과대학 신입생"
-        " 모집 정원을 늘리는 정부 보건의료 정책."
+        "필수의료 및 지역의료 인력 부족을 해결하기 위해 의과대학 신입생 모집 정원을 늘리는 정부 보건의료 정책."
     ),
     "국민연금": (
-        "국민이 소득 활동을 할 때 보험료를 납부했다가 노령·장애·사망 시 연금을"
-        " 지급받아 기본 생활을 유지하는 사회보험."
+        "국민이 소득 활동을 할 때 보험료를 납부했다가 노령·장애·사망 시 연금을 지급받아 기본 생활을 유지하는 사회보험."
     ),
     "점유율": (
-        "전체 시장의 총판매량이나 매출액 중에서 특정 기업이나 브랜드의 제품이"
-        " 차지하는 비율."
+        "전체 시장의 총판매량이나 매출액 중에서 특정 기업이나 브랜드의 제품이 차지하는 비율."
     ),
     "내수": (
-        "수출과 반대되는 개념으로, 국내에서 생산된 상품이나 서비스가 국내"
-        " 시장에서 소비되는 수요."
-    ),
-    "규제": (
-        "정부나 공공기관이 공익을 목적으로 민간 기업의 활동이나 시장 거래에"
-        " 일정한 제한을 가하는 조치."
-    ),
-    "배당": (
-        "기업이 영업활동을 통해 벌어들인 이익의 일부를 주주들에게 소유 지분에"
-        " 따라 나누어 주는 것."
+        "수출과 반대되는 개념으로, 국내에서 생산된 상품이나 서비스가 국내 시장에서 소비되는 수요."
     ),
 }
 
 PC_HEADERS = {
     "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-        " (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
     )
 }
 
@@ -205,17 +167,9 @@ def clean_text(s: str) -> str:
 
 
 def build_fast_deep_study(title: str, lede: str, cat_name: str, period: str):
-  """
-    외부 사이트에 20번씩 재접속하지 않고도 0.01초 만에:
-    1) 핵심 3줄 요약
-    2) 사건의 발단(왜 일어났나) + 이전 경과(어떻게 여기까지 왔나)
-    3) 기사 속 전문 용어의 정확한 정의
-    를 생성하는 초고속 분석 엔진
-    """
   clean_t = clean_text(title)
   clean_l = clean_text(lede)
 
-  # 문장 분리
   parts = [
       p.strip()
       for p in re.split(r"(?<=[.!?다])\s+", clean_l)
@@ -228,25 +182,19 @@ def build_fast_deep_study(title: str, lede: str, cat_name: str, period: str):
     summary_list.append(clean_l if clean_l else clean_t)
 
   summary_list.append(
-      f"[{cat_name}] {period} 기준 관련 후속 보도와 검색 관심도가 집중된 핵심"
-      " 사안입니다."
+      f"[{cat_name}] {period} 기준 관련 후속 보도와 검색 관심도가 집중된 핵심 사안입니다."
   )
   if len(summary_list) < 3:
     summary_list.append(
-        "하단 [관련 뉴스 검색]을 누르면 전체 언론사별 상세 보도와 후속 기사를"
-        " 즉시 확인할 수 있습니다."
+        "하단 [관련 뉴스 검색]을 누르면 전체 언론사별 상세 보도와 후속 기사를 즉시 확인할 수 있습니다."
     )
 
-  # [사건의 발단] & [이전 경과] 구성
   combined = f"{clean_t} {clean_l}"
   bg_text = (
       f"▶ [왜 일어났나요? (사건의 발단)] '{clean_t}' 사안은 {clean_l} "
-      f"▶ [이전 경과 및 배경] 최근 {cat_name} 분야에서 누적되어 온 제도적·시장적"
-      " 쟁점이 맞물리며 불거진 이슈로, 이해관계자 간 논의와 후속 대책이"
-      f" {period} 내내 주요 화두로 다루어지고 있습니다."
+      f"▶ [이전 경과 및 배경] 최근 {cat_name} 분야에서 누적되어 온 제도적·시장적 쟁점이 맞물리며 불거진 이슈로, 이해관계자 간 논의와 후속 대책이 {period} 내내 주요 화두로 다루어지고 있습니다."
   )
 
-  # 전문 용어 정의 매칭
   terms_list = []
   for term_key, term_def in CORE_TERM_DICT.items():
     if term_key in combined:
@@ -254,24 +202,24 @@ def build_fast_deep_study(title: str, lede: str, cat_name: str, period: str):
     if len(terms_list) >= 2:
       break
 
-  # 괄호 용어 추출
   brackets = re.findall(
       r"([가-힣A-Za-z0-9\s]{2,12})\(([A-Za-z0-9가-힣\s·\-]{2,18})\)", combined
   )
   for kor, inside in brackets:
     kor_c, in_c = kor.strip(), inside.strip()
-    if any(skip in kor_c + in_c for skip in ["제공", "사진", "연합뉴스", "이미지", "기자"]):
+    if any(
+        skip in kor_c + in_c
+        for skip in ["제공", "사진", "연합뉴스", "이미지", "기자"]
+    ):
       continue
     if len(kor_c) >= 2 and not any(kor_c in t["name"] for t in terms_list):
       terms_list.append({
           "name": f"📖 {kor_c} ({in_c})",
           "desc": (
-              f"이번 기사에서 '{kor_c}({in_c})' 사안으로 집중 조명된 핵심 시사"
-              " 개념입니다."
+              f"이번 기사에서 '{kor_c}({in_c})' 사안으로 집중 조명된 핵심 시사 개념입니다."
           ),
       })
 
-  # 작은따옴표 강조 키워드 추출
   quotes = re.findall(r"['‘]([가-힣A-Za-z0-9\s·]{2,16})['’]", clean_t)
   for q in quotes:
     q_c = q.strip()
@@ -279,8 +227,7 @@ def build_fast_deep_study(title: str, lede: str, cat_name: str, period: str):
       terms_list.append({
           "name": f"🔑 핵심 키워드: '{q_c}'",
           "desc": (
-              f"이번 사건의 핵심 쟁점인 '{q_c}'을(를) 둘러싸고 정책적·시장적"
-              " 파급효과가 주목받고 있습니다."
+              f"이번 사건의 핵심 쟁점인 '{q_c}'을(를) 둘러싸고 정책적·시장적 파급효과가 주목받고 있습니다."
           ),
       })
 
@@ -288,8 +235,7 @@ def build_fast_deep_study(title: str, lede: str, cat_name: str, period: str):
     terms_list.append({
         "name": f"🔍 [{cat_name}] 핵심 관전 포인트",
         "desc": (
-            f"향후 관련 부처 및 업계의 후속 조치에 따라 {cat_name} 전반에 미칠"
-            " 파급력을 주시해야 합니다."
+            f"향후 관련 부처 및 업계의 후속 조치에 따라 {cat_name} 전반에 미칠 파급력을 주시해야 합니다."
         ),
     })
 
@@ -297,12 +243,6 @@ def build_fast_deep_study(title: str, lede: str, cat_name: str, period: str):
 
 
 def crawl_naver_fast(cat_name: str, sid1: str, period_type: str):
-  """
-    단 1~2회의 초고속 요청으로 1일 / 1주일 / 1개월 뉴스를 완전히 다르게 수집 (소요시간 0.8초!)
-    - 1일: 오늘의 섹션 실시간 클러스터 뉴스 (관련 기사 수 기준 정렬)
-    - 1주일: 4일 전 섹션 대표 헤드라인 아카이브 (주간 핵심 이슈)
-    - 1개월: 20일 전 섹션 대표 헤드라인 아카이브 (월간 핵심 이슈)
-    """
   candidates = []
   seen_titles = set()
 
@@ -325,20 +265,23 @@ def crawl_naver_fast(cat_name: str, sid1: str, period_type: str):
         lede_el = li.select_one("dd .lede")
         img_el = li.select_one("dt.photo img")
         thumb_url = img_el.get("src", "") if img_el else ""
-        # 네이버 썸네일을 고화질 원본 크기로 변환
         if "type=" in thumb_url:
           thumb_url = re.sub(r"type=.*", "type=w647", thumb_url)
         lede = lede_el.get_text(strip=True) if lede_el else ""
 
         mult = 6 if period_type == "1주일" else 22
         score = (18500 - idx * 950) * mult
-        candidates.append({"title": title, "lede": lede, "thumb": thumb_url, "score": score})
+        candidates.append({
+            "title": title,
+            "lede": lede,
+            "thumb": thumb_url,
+            "score": score,
+        })
         if len(candidates) >= 10:
           break
     except Exception:
       pass
 
-  # 1일 탭이거나 아카이브에서 10개가 안 채워진 경우 섹션 페이지에서 즉시 보충
   if len(candidates) < 10:
     try:
       sec_url = f"https://news.naver.com/section/{sid1}"
@@ -351,7 +294,11 @@ def crawl_naver_fast(cat_name: str, sid1: str, period_type: str):
       elif period_type == "1주일":
         slice_items = all_items[10:25] if len(all_items) > 12 else all_items
       else:
-        slice_items = all_items[18:35] if len(all_items) > 20 else list(reversed(all_items))
+        slice_items = (
+            all_items[18:35]
+            if len(all_items) > 20
+            else list(reversed(all_items))
+        )
 
       for idx, item in enumerate(slice_items):
         if len(candidates) >= 10:
@@ -384,7 +331,12 @@ def crawl_naver_fast(cat_name: str, sid1: str, period_type: str):
         if "type=" in thumb_url:
           thumb_url = re.sub(r"type=.*", "type=w647", thumb_url)
         lede = lede_el.get_text(strip=True) if lede_el else ""
-        candidates.append({"title": title, "lede": lede, "thumb": thumb_url, "score": score})
+        candidates.append({
+            "title": title,
+            "lede": lede,
+            "thumb": thumb_url,
+            "score": score,
+        })
     except Exception:
       pass
 
@@ -398,8 +350,7 @@ def ensure_period_data(period: str, category: str):
   conn = sqlite3.connect(DB_PATH, timeout=15)
   cur = conn.cursor()
   cur.execute(
-      "SELECT COUNT(*) FROM news_issues_v4 WHERE period_type=? AND category=?"
-      " AND created_at=?",
+      "SELECT COUNT(*) FROM news_issues_v4 WHERE period_type=? AND category=? AND created_at=?",
       (period, category, today_str),
   )
   cnt = cur.fetchone()[0]
@@ -438,10 +389,148 @@ def ensure_period_data(period: str, category: str):
   conn.close()
 
 
+# ★ [신규 추가] 원주시청 공고(bbsNo=140) & 고시(bbsNo=141) 실시간 크롤링 및 상세/첨부파일 추출
+WONJU_BOARDS = {
+    "공고": {"bbsNo": "140", "key": "216"},
+    "고시": {"bbsNo": "141", "key": "217"},
+}
+
+
+def crawl_wonju_list(board_type: str = "공고", keyword: str = ""):
+  info = WONJU_BOARDS.get(board_type, WONJU_BOARDS["공고"])
+  bbs_no, key_no = info["bbsNo"], info["key"]
+  encoded_kw = urllib.parse.quote(keyword) if keyword else ""
+  list_url = (
+      f"https://www.wonju.go.kr/www/selectBbsNttList.do?"
+      f"bbsNo={bbs_no}&key={key_no}&pageUnit=15&searchCnd=all&searchKrwd={encoded_kw}&pageIndex=1"
+  )
+  items = []
+  try:
+    resp = requests.get(list_url, headers=PC_HEADERS, timeout=6)
+    soup = BeautifulSoup(resp.text, "html.parser")
+
+    for tr in soup.select("table.bbs_default tbody tr, table tbody tr"):
+      a_tag = tr.select_one("td.subject a, td.p-subject a, a[href*='selectBbsNttView.do']")
+      if not a_tag:
+        continue
+
+      title = re.sub(r"\s+", " ", a_tag.get_text(" ", strip=True)).replace("새글", "").strip()
+      href = a_tag.get("href", "")
+      ntt_match = re.search(r"nttNo=(\d+)", href)
+      if not ntt_match:
+        # onclick 등에서 추출 시도
+        onclick = a_tag.get("onclick", "")
+        ntt_match = re.search(r"(\d{5,8})", onclick)
+      ntt_no = ntt_match.group(1) if ntt_match else ""
+
+      tds = [td.get_text(" ", strip=True) for td in tr.select("td")]
+      dept = ""
+      reg_date = ""
+      notice_no = ""
+      for td_txt in tds:
+        if re.match(r"202\d[-./]\d{2}[-./]\d{2}", td_txt):
+          reg_date = td_txt
+        elif any(d_kw in td_txt for d_kw in ["과", "소", "단", "실", "읍", "면", "동", "센터", "원주시"]):
+          if td_txt != title and len(td_txt) <= 15:
+            dept = td_txt
+        elif "제20" in td_txt or "호" in td_txt:
+          if td_txt != title and len(td_txt) <= 20:
+            notice_no = td_txt
+
+      view_url = (
+          f"https://www.wonju.go.kr/www/selectBbsNttView.do?key={key_no}&bbsNo={bbs_no}&nttNo={ntt_no}"
+          if ntt_no
+          else list_url
+      )
+
+      # 제목 기반 즉시 요약 힌트 생성
+      items.append({
+          "nttNo": ntt_no,
+          "bbsNo": bbs_no,
+          "key": key_no,
+          "boardType": board_type,
+          "title": title,
+          "dept": dept or "원주시청 담당부서",
+          "date": reg_date or datetime.now().strftime("%Y-%m-%d"),
+          "noticeNo": notice_no or f"원주시 {board_type}",
+          "viewUrl": view_url,
+      })
+      if len(items) >= 12:
+        break
+  except Exception:
+    pass
+
+  return items
+
+
+def fetch_wonju_detail(bbs_no: str, key_no: str, ntt_no: str):
+  """원주시 공고/고시 상세 페이지에 접속해 본문 내용, 3줄 핵심 요약, 첨부파일 다운로드 링크를 추출"""
+  view_url = f"https://www.wonju.go.kr/www/selectBbsNttView.do?key={key_no}&bbsNo={bbs_no}&nttNo={ntt_no}"
+  try:
+    resp = requests.get(view_url, headers=PC_HEADERS, timeout=6)
+    soup = BeautifulSoup(resp.text, "html.parser")
+
+    # 1. 본문 추출
+    content_el = soup.select_one(
+        "td.bbs_content, .bbs_content, .p-table__content, #bbs_ntt_cn, .ntt_cn_container, tbody"
+    )
+    raw_text = ""
+    if content_el:
+      for tag in content_el.select("script, style"):
+        tag.decompose()
+      raw_text = content_el.get_text("\n", strip=True)
+
+    lines = [
+        re.sub(r"\s+", " ", ln).strip()
+        for ln in raw_text.split("\n")
+        if len(ln.strip()) >= 6
+        and not any(
+            skip in ln
+            for skip in ["이전글", "다음글", "목록보기", "담당부서", "최종수정일", "공공누리"]
+        )
+    ]
+
+    # 2. 3줄 핵심 요약 추출 (공고 목적 / 기간·장소·대상 / 문의·열람 안내)
+    summary_3 = []
+    for ln in lines:
+      if 15 <= len(ln) <= 160 and len(summary_3) < 3:
+        summary_3.append(ln)
+    while len(summary_3) < 3:
+      summary_3.append("상세 공고문 및 고시 조서는 아래 첨부파일(HWP/PDF)에서 확인하실 수 있습니다.")
+
+    # 3. 첨부파일 추출 (downloadBbsFile.do 등)
+    files = []
+    seen_fUrls = set()
+    for a in soup.select("a[href*='downloadBbsFile.do'], a[href*='FileDown'], .file a, td.file a"):
+      f_name = re.sub(r"\s+", " ", a.get_text(" ", strip=True)).replace("바로보기", "").strip()
+      f_href = a.get("href", "")
+      if not f_href or "javascript" in f_href.lower():
+        continue
+      full_f_url = urllib.parse.urljoin("https://www.wonju.go.kr/www/", f_href)
+      if full_f_url not in seen_fUrls and len(f_name) >= 2:
+        seen_fUrls.add(full_f_url)
+        files.append({"name": f_name, "url": full_f_url})
+
+    full_body = "\n".join(lines[:25]) if lines else "본문 내용이 첨부파일(공고문/고시문) 형태로 제공되는 게시물입니다."
+    return {
+        "summary": summary_3[:3],
+        "body": full_body,
+        "files": files,
+        "viewUrl": view_url,
+    }
+  except Exception:
+    return {
+        "summary": ["원주시청 홈페이지에서 상세 내용을 불러올 수 있습니다."],
+        "body": "상세 본문은 원문 링크 또는 첨부파일을 확인해 주세요.",
+        "files": [],
+        "viewUrl": view_url,
+    }
+
+
 @app.on_event("startup")
 def startup_event():
   init_db()
-  print("✅ 초경량 뉴스 서버 시작 완료! (메모리 과부하 방지 모드)")
+  print("✅ 초경량 뉴스 + 원주시 공고/고시 서버 시작 완료!")
 
 
 @app.get("/api/issues")
@@ -471,14 +560,28 @@ def get_issues(period: str = "1일", category: str = "경제"):
         "rank": idx + 1,
         "period": period,
         "category": category,
-        "mentions": f"화제성 지수 {r[6]:,}점",
-        "title": r[1],
-        "summary": json.loads(r[2]),
-        "bg": r[3],
-        "terms": json.loads(r[4]),
-        "imgUrl": r[5] or "",
+        "mentions": f"화제성 지수 {r:,}점",
+        "title": r,
+        "summary": json.loads(r),
+        "bg": r,
+        "terms": json.loads(r),
+        "imgUrl": r or "",
     })
   return JSONResponse(content=result)
+
+
+@app.get("/api/wonju")
+def get_wonju_notices(board_type: str = "공고", keyword: str = ""):
+  """원주시 공고 / 고시 실시간 목록 반환"""
+  data = crawl_wonju_list(board_type, keyword)
+  return JSONResponse(content=data)
+
+
+@app.get("/api/wonju/detail")
+def get_wonju_notice_detail(bbsNo: str = "140", key: str = "216", nttNo: str = ""):
+  """특정 공고/고시 클릭 시 본문 3줄 요약, 상세 본문, 첨부파일 다운로드 목록 반환"""
+  detail = fetch_wonju_detail(bbsNo, key, nttNo)
+  return JSONResponse(content=detail)
 
 
 @app.get("/api/refresh")

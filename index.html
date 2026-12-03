@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>이슈 픽(Issue Pick) - 모바일 시사 학습</title>
+  <title>이슈 픽(Issue Pick) - 뉴스 & 원주시 공고/고시</title>
 
-  <!-- ★ [PWA 설정] 매니페스트 및 아이폰 앱 모드 지원 -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#4f46e5">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,18 +34,19 @@
           </button>
         </div>
         <button onclick="refreshServerNews()" class="text-[11px] bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold px-2.5 py-1 rounded-full transition">
-          🔄 최신 뉴스 갱신
+          🔄 전체 새로고침
         </button>
       </div>
 
-      <!-- 메인 3대 탭 전환: 이슈 TOP 10 / 연령별 검색어 / ⭐ 저장함 -->
-      <div class="grid grid-cols-3 gap-1 bg-gray-100 p-1 rounded-xl mb-2.5 text-xs font-bold text-center">
-        <button id="tab-issue" onclick="switchMainTab('issue')" class="py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition">이슈 TOP 10</button>
-        <button id="tab-trend" onclick="switchMainTab('trend')" class="py-1.5 rounded-lg text-gray-500 transition">연령별 검색어</button>
-        <button id="tab-saved" onclick="switchMainTab('saved')" class="py-1.5 rounded-lg text-gray-500 transition">⭐ 저장함 <span id="saved-count" class="text-indigo-600">(0)</span></button>
+      <!-- ★ 메인 4대 탭 전환: 이슈 TOP10 / 🏛️ 원주공고 / 연령별 검색어 / ⭐ 저장함 -->
+      <div class="grid grid-cols-4 gap-1 bg-gray-100 p-1 rounded-xl mb-2.5 text-[11px] font-bold text-center">
+        <button id="tab-issue" onclick="switchMainTab('issue')" class="py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition">이슈 TOP10</button>
+        <button id="tab-wonju" onclick="switchMainTab('wonju')" class="py-1.5 rounded-lg text-gray-500 transition">🏛️ 원주공고</button>
+        <button id="tab-trend" onclick="switchMainTab('trend')" class="py-1.5 rounded-lg text-gray-500 transition">실검 순위</button>
+        <button id="tab-saved" onclick="switchMainTab('saved')" class="py-1.5 rounded-lg text-gray-500 transition">⭐ 저장 <span id="saved-count" class="text-indigo-600">(0)</span></button>
       </div>
 
-      <!-- [이슈 탭 전용] 기간 & 카테고리 필터 -->
+      <!-- [1. 이슈 탭 전용] 기간 & 카테고리 필터 -->
       <div id="issue-filters">
         <div class="grid grid-cols-3 gap-1 bg-gray-100 p-1 rounded-xl mb-2 text-center text-xs font-bold">
           <button onclick="selectPeriod(this, '1일')" class="period-btn py-1.5 rounded-lg bg-indigo-600 text-white transition">1일</button>
@@ -63,7 +63,21 @@
         </div>
       </div>
 
-      <!-- [연령별 검색어 탭 전용] 연령대 필터 -->
+      <!-- ★ [2. 원주시 공고/고시 탭 전용] 게시판 선택 & 검색창 -->
+      <div id="wonju-filters" class="hidden space-y-2 pb-1">
+        <div class="grid grid-cols-2 gap-1 bg-gray-100 p-1 rounded-xl text-center text-xs font-bold">
+          <button id="wj-btn-gonggo" onclick="selectWonjuBoard('공고')" class="py-2 rounded-lg bg-emerald-600 text-white transition">📢 원주시 공고 (실시간)</button>
+          <button id="wj-btn-gosi" onclick="selectWonjuBoard('고시')" class="py-2 rounded-lg text-gray-600 transition">📜 원주시 고시·공시</button>
+        </div>
+        <div class="flex space-x-1.5">
+          <input id="wonju-search-input" type="text" placeholder="검색어 입력 (예: 폐기물, 도로, 건설, 도시계획)" 
+                 onkeypress="if(event.key==='Enter') renderWonjuNotices()"
+                 class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-emerald-500"/>
+          <button onclick="renderWonjuNotices()" class="bg-emerald-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl">검색</button>
+        </div>
+      </div>
+
+      <!-- [3. 연령별 검색어 탭 전용] 연령대 필터 -->
       <div id="trend-filters" class="hidden">
         <div class="grid grid-cols-4 gap-1 bg-gray-100 p-1 rounded-xl mb-1 text-center text-xs font-bold">
           <button onclick="selectAge(this, '10대')" class="age-btn py-2 rounded-lg bg-indigo-600 text-white">10대</button>
@@ -87,7 +101,10 @@
     <!-- 1. 이슈 TOP 10 카드 리스트 -->
     <section id="issue-section" class="space-y-4"></section>
 
-    <!-- 2. 연령대별 인기 검색어 TOP 10 리스트 -->
+    <!-- ★ 2. 원주시 공고 / 고시 실시간 리스트 섹션 -->
+    <section id="wonju-section" class="hidden space-y-3"></section>
+
+    <!-- 3. 연령대별 인기 검색어 TOP 10 리스트 -->
     <section id="trend-section" class="hidden">
       <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
         <div class="flex justify-between items-center mb-3 pb-2 border-b">
@@ -98,7 +115,7 @@
       </div>
     </section>
 
-    <!-- 3. ⭐ 내가 저장한 이슈 목록 섹션 -->
+    <!-- 4. ⭐ 내가 저장한 이슈 목록 섹션 -->
     <section id="saved-section" class="hidden space-y-4"></section>
 
   </main>
@@ -106,30 +123,14 @@
   <script>
     let currentPeriod = '1일';
     let currentCategory = '경제';
+    let currentWonjuBoard = '공고';
     let savedIssues = JSON.parse(localStorage.getItem('savedIssues') || '[]');
     window.latestFetchedIssues = [];
 
-    // ★ 네이버 모바일 뉴스 검색창으로 바로 이동하는 함수
     function openNewsSearch(keyword) {
       const url = `https://m.search.naver.com/search.naver?where=m_news&query=${encodeURIComponent(keyword)}`;
       window.open(url, '_blank');
     }
-
-    // 파이썬 서버 미실행 시 대비용 기본 샘플 데이터베이스
-    const issueDatabase = {
-      '1일': {
-        '경제': [
-          {
-            id: '1d-eco-1', rank: 1, mentions: '14,200건',
-            title: '한국은행 기준금리 동결 결정과 환율 변동성 확대',
-            imgUrl: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=800&q=80',
-            summary: ['물가 안정세에도 가계부채 및 외환시장 불안을 고려해 기준금리 동결.', '원/달러 환율이 장중 높은 변동성을 보이며 수출입 기업 긴장감 고조.', '하반기 금리 인하 시점을 두고 시장 전문가들의 전망이 엇갈리는 상황.'],
-            bg: '미국 연준(Fed)과의 금리 격차가 유지되는 상황에서 섣부른 금리 인하는 외국인 자금 유출과 환율 상승을 부추길 수 있어 신중한 입장을 취하고 있습니다.',
-            terms: [{ name: '기준금리', desc: '중앙은행이 금융기관과 거래할 때 기준이 되는 정책 금리.' }, { name: '금리 역전', desc: '한국의 기준금리가 미국보다 낮아지는 현상으로 자본 유출 우려를 낳음.' }]
-          }
-        ]
-      }
-    };
 
     const trendData = {
       '10대': ['모의고사 등급컷', '신규 아이돌 컴백', '편의점 신상 간식', '게임 업데이트 패치', '고교학점제 개편', '체육대회 반티', '인스타 릴스 챌린지', '웹툰 신작 추천', '스터디카페 요금', '탕후루 칼로리'],
@@ -138,29 +139,6 @@
       '40대+': ['건강검진 대상자 조회', '국민연금 수령액 계산', '실비보험 청구방법', '국내 골프장 예약', '반도체 관련주 전망', '자녀 수시 입시요강', '종잣돈 굴리기 ETF', '고속도로 교통상황', '제철 보양식 레시피', '재산세 납부기간']
     };
 
-    function getCurrentIssues() {
-      if (issueDatabase[currentPeriod] && issueDatabase[currentPeriod][currentCategory]) {
-        return issueDatabase[currentPeriod][currentCategory].map(item => ({
-          ...item, period: currentPeriod, category: currentCategory
-        }));
-      }
-      return [{
-        id: `${currentPeriod}-${currentCategory}-default`,
-        rank: 1, period: currentPeriod, category: currentCategory,
-        mentions: currentPeriod === '1일' ? '12,400건' : '78,900건',
-        title: `${currentCategory} 분야 ${currentPeriod} 핵심 트렌드 종합 분석`,
-        imgUrl: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=800&q=80',
-        summary: [
-          `최근 ${currentPeriod} 동안 [${currentCategory}] 분야에서 가장 주목받은 핵심 이슈입니다.`,
-          `파이썬 서버(server.py)를 실행하면 실제 네이버 뉴스 Top 10이 이곳에 표시됩니다.`,
-          `하단 [관련 뉴스 검색]을 누르면 네이버 최신 기사 목록으로 즉시 이동합니다.`
-        ],
-        bg: `파이썬 서버(server.py)를 재시작하면 기사 원문에서 추출한 심층 배경지식과 시사 용어 사전이 이곳에 표시됩니다.`,
-        terms: [{ name: `${currentCategory} 트렌드 지수`, desc: `${currentPeriod} 단위로 집계된 뉴스 언급량 및 검색 가중치 지표.` }]
-      }];
-    }
-
-    // ★ 기사와 100% 관련된 실제 뉴스 이미지를 삽화 스타일로 표시하는 함수
     function createCardHTML(item, prefix) {
       const isSaved = savedIssues.some(saved => saved.id === item.id);
       const imgUrl = (item.imgUrl && item.imgUrl.startsWith('http'))
@@ -174,16 +152,15 @@
             <div class="flex justify-between items-center mb-1.5">
               <div class="flex items-center space-x-2">
                 <span class="bg-indigo-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">TOP ${item.rank}</span>
-                <span class="text-xs text-gray-400 font-medium">${item.category} · ${item.period} (${item.mentions})</span>
+                <span class="text-xs text-gray-400 font-medium">\${item.category} · \${item.period} (${item.mentions})</span>
               </div>
-              <button onclick="toggleSaveIssue('${item.id}')" class="text-xs font-bold px-2.5 py-1 rounded-full border transition ${isSaved ? 'bg-amber-50 border-amber-300 text-amber-600' : 'bg-gray-50 border-gray-200 text-gray-500'}">
+              <button onclick="toggleSaveIssue('\${item.id}')" class="text-xs font-bold px-2.5 py-1 rounded-full border transition \${isSaved ? 'bg-amber-50 border-amber-300 text-amber-600' : 'bg-gray-50 border-gray-200 text-gray-500'}">
                 ${isSaved ? '⭐ 저장됨' : '☆ 저장'}
               </button>
             </div>
             <h2 class="text-lg font-bold leading-snug text-gray-900">${item.title}</h2>
           </div>
 
-          <!-- ★ 실제 기사 맞춤 이미지 + 에디토리얼 삽화풍 색감 보정 필터 -->
           <div class="relative bg-indigo-50 h-52 flex items-center justify-center overflow-hidden">
             <img src="${imgUrl}" alt="이슈 핵심 이미지" loading="lazy" referrerpolicy="no-referrer"
                  style="filter: contrast(1.08) saturate(1.25);"
@@ -194,7 +171,6 @@
           </div>
 
           <div class="p-4">
-            <!-- ★ 기사 원문에서 직접 추출한 진짜 3줄 핵심 요약 -->
             <div class="bg-gray-50 rounded-xl p-3 mb-3 border border-gray-100">
               <p class="text-[11px] font-extrabold text-indigo-600 mb-1.5">📌 핵심 3줄 요약</p>
               <ul class="text-xs text-gray-700 space-y-1.5 list-disc list-inside leading-relaxed">
@@ -203,7 +179,7 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2">
-              <button onclick="toggleStudy('${prefix}-study-${item.id}')" class="py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-xl flex items-center justify-center transition">
+              <button onclick="toggleStudy('\${prefix}-study-\${item.id}')" class="py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-xl flex items-center justify-center transition">
                 📖 심층 배경지식 공부하기
               </button>
               <button onclick="openNewsSearch('${safeKeyword}')" class="py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs rounded-xl flex items-center justify-center transition">
@@ -211,14 +187,13 @@
               </button>
             </div>
 
-            <!-- ★ 심도 있는 배경지식 & 다중 시사 용어 사전 -->
-            <div id="${prefix}-study-${item.id}" class="hidden mt-3 pt-3 border-t border-gray-100 text-sm space-y-3 bg-indigo-50/50 p-3.5 rounded-xl">
+            <div id="\${prefix}-study-\${item.id}" class="hidden mt-3 pt-3 border-t border-gray-100 text-sm space-y-3 bg-indigo-50/50 p-3.5 rounded-xl">
               <div>
-                <h3 class="font-extrabold text-indigo-700 text-xs mb-1.5">💡 왜 중요할까요? (심층 배경 & 파급효과)</h3>
+                <h3 class="font-extrabold text-indigo-700 text-xs mb-1.5">💡 사건의 발단 & 이전 경과</h3>
                 <p class="text-gray-700 text-xs leading-relaxed bg-white p-3 rounded-lg border border-indigo-100">${item.bg}</p>
               </div>
               <div>
-                <h3 class="font-extrabold text-indigo-700 text-xs mb-1.5">📚 핵심 시사 용어 & 관전 포인트</h3>
+                <h3 class="font-extrabold text-indigo-700 text-xs mb-1.5">📚 핵심 전문 용어 정의</h3>
                 <div class="bg-white p-3 rounded-lg border border-indigo-100 text-xs space-y-2">
                   ${item.terms.map(t => `<p class="leading-relaxed"><strong class="text-indigo-600">• ${t.name}:</strong> ${t.desc}</p>`).join('')}
                 </div>
@@ -229,7 +204,6 @@
       `;
     }
 
-    // 파이썬 서버(/api/issues)에서 실제 네이버 뉴스 TOP 10을 실시간으로 가져오는 함수
     async function renderIssues() {
       const container = document.getElementById('issue-section');
       document.getElementById('status-text').innerText = `📊 [${currentCategory}] 최근 ${currentPeriod}간 실시간 이슈`;
@@ -237,26 +211,123 @@
 
       try {
         const res = await fetch(`/api/issues?period=${encodeURIComponent(currentPeriod)}&category=${encodeURIComponent(currentCategory)}`);
-        if (!res.ok) throw new Error('서버 응답 오류');
+        if (!res.ok) throw new Error('서버 오류');
         const issues = await res.json();
         window.latestFetchedIssues = issues;
         container.innerHTML = issues.map(item => createCardHTML(item, 'main')).join('');
       } catch (err) {
-        const fallback = getCurrentIssues();
-        window.latestFetchedIssues = fallback;
-        container.innerHTML = fallback.map(item => createCardHTML(item, 'main')).join('');
+        container.innerHTML = `<div class="text-center py-8 text-gray-500 text-xs">일시적인 연결 지연입니다. 상단 새로고침을 눌러주세요.</div>`;
       }
       updateSavedCount();
     }
 
-    // 수동으로 서버의 최신 뉴스 크롤링 다시 요청하기
+    // ★ 원주시 공고 / 고시 실시간 목록 불러오기
+    function selectWonjuBoard(boardType) {
+      currentWonjuBoard = boardType;
+      const isGonggo = boardType === '공고';
+      document.getElementById('wj-btn-gonggo').className = isGonggo ? 'py-2 rounded-lg bg-emerald-600 text-white transition' : 'py-2 rounded-lg text-gray-600 transition';
+      document.getElementById('wj-btn-gosi').className = !isGonggo ? 'py-2 rounded-lg bg-emerald-600 text-white transition' : 'py-2 rounded-lg text-gray-600 transition';
+      renderWonjuNotices();
+    }
+
+    async function renderWonjuNotices() {
+      const container = document.getElementById('wonju-section');
+      const kw = document.getElementById('wonju-search-input').value.trim();
+      container.innerHTML = `<div class="text-center py-10 text-emerald-600 text-sm font-bold">🏛️ 원주시청 실시간 ${currentWonjuBoard} 목록을 불러오는 중입니다...</div>`;
+
+      try {
+        const res = await fetch(`/api/wonju?board_type=${encodeURIComponent(currentWonjuBoard)}&keyword=${encodeURIComponent(kw)}`);
+        const notices = await res.json();
+
+        if (!notices || notices.length === 0) {
+          container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-gray-500 border">조회된 원주시 ${currentWonjuBoard} 내역이 없습니다.</div>`;
+          return;
+        }
+
+        container.innerHTML = notices.map((item, idx) => `
+          <article class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
+            <div class="flex justify-between items-center mb-1.5">
+              <span class="bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+                ${item.noticeNo || ('원주시 ' + item.boardType)}
+              </span>
+              <span class="text-[11px] text-gray-400 font-medium">\${item.dept} · \${item.date}</span>
+            </div>
+            <h2 class="text-base font-bold text-gray-900 leading-snug mb-3">${item.title}</h2>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="loadWonjuDetail('\${item.bbsNo}', '\${item.key}', '\${item.nttNo}', 'wj-detail-\${idx}')" 
+                      class="py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs rounded-xl transition">
+                📋 요약·본문·첨부파일 보기
+              </button>
+              <a href="${item.viewUrl}" target="_blank" 
+                 class="py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs rounded-xl flex items-center justify-center transition">
+                🏛️ 원주시청 원문 ↗
+              </a>
+            </div>
+
+            <!-- 클릭 시 열리는 공고 요약 + 본문 + 첨부파일 다운로드 박스 -->
+            <div id="wj-detail-${idx}" class="hidden mt-3 pt-3 border-t border-gray-100 space-y-3 bg-emerald-50/40 p-3 rounded-xl text-xs">
+              <p class="text-gray-400 text-center py-2">🔄 공고문 내용과 첨부파일을 분석 중입니다...</p>
+            </div>
+          </article>
+        `).join('');
+      } catch (err) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-red-500">원주시청 서버 연결 중 오류가 발생했습니다.</div>`;
+      }
+    }
+
+    // ★ 특정 원주시 공고/고시 클릭 시 3줄 요약 + 본문 + 첨부파일 다운로드 표시
+    async function loadWonjuDetail(bbsNo, key, nttNo, targetId) {
+      const box = document.getElementById(targetId);
+      if (!box.classList.contains('hidden')) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+
+      try {
+        const res = await fetch(`/api/wonju/detail?bbsNo=${bbsNo}&key=${key}&nttNo=${nttNo}`);
+        const detail = await res.json();
+
+        const filesHTML = (detail.files && detail.files.length > 0)
+          ? detail.files.map(f => `
+              <a href="${f.url}" target="_blank" class="flex items-center justify-between bg-white hover:bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 text-emerald-700 font-semibold transition">
+                <span class="truncate pr-2">📎 ${f.name}</span>
+                <span class="shrink-0 bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded">다운로드 ↓</span>
+              </a>
+            `).join('')
+          : `<p class="text-gray-400 text-[11px]">첨부된 파일이 없거나 원문 페이지에서 직접 열람할 수 있습니다.</p>`;
+
+        box.innerHTML = `
+          <div>
+            <h3 class="font-extrabold text-emerald-700 mb-1">📌 공고/고시 3줄 핵심 요약</h3>
+            <ul class="bg-white p-2.5 rounded-lg border border-emerald-100 space-y-1 list-disc list-inside text-gray-700 leading-relaxed">
+              ${detail.summary.map(s => `<li>${s}</li>`).join('')}
+            </ul>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-emerald-700 mb-1">📂 첨부파일 (HWP / PDF / 도면 다운로드)</h3>
+            <div class="space-y-1.5">${filesHTML}</div>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-emerald-700 mb-1">📄 공고문 본문 상세 내용</h3>
+            <div class="bg-white p-2.5 rounded-lg border border-emerald-100 text-gray-600 max-h-48 overflow-y-auto whitespace-pre-line leading-relaxed">${detail.body}</div>
+          </div>
+        `;
+      } catch (e) {
+        box.innerHTML = `<p class="text-red-500 text-center">상세 정보를 불러오지 못했습니다.</p>`;
+      }
+    }
+
     async function refreshServerNews() {
       try {
-        document.getElementById('status-text').innerText = `🔄 네이버 최신 뉴스와 심층 해설을 새로 수집 중입니다...`;
         await fetch('/api/refresh');
-        await renderIssues();
+        if (!document.getElementById('wonju-section').classList.contains('hidden')) {
+          await renderWonjuNotices();
+        } else {
+          await renderIssues();
+        }
       } catch (err) {
-        alert('파이썬 서버(server.py)가 실행 중일 때만 실시간 갱신이 가능합니다.');
         renderIssues();
       }
     }
@@ -266,9 +337,7 @@
       if (existingIndex > -1) {
         savedIssues.splice(existingIndex, 1);
       } else {
-        const currentList = (window.latestFetchedIssues && window.latestFetchedIssues.length > 0)
-          ? window.latestFetchedIssues
-          : getCurrentIssues();
+        const currentList = window.latestFetchedIssues || [];
         const target = currentList.find(item => item.id === id);
         if (target) savedIssues.unshift(target);
       }
@@ -276,11 +345,8 @@
 
       if (window.latestFetchedIssues && window.latestFetchedIssues.length > 0) {
         document.getElementById('issue-section').innerHTML = window.latestFetchedIssues.map(item => createCardHTML(item, 'main')).join('');
-      } else {
-        renderIssues();
       }
       updateSavedCount();
-
       if (!document.getElementById('saved-section').classList.contains('hidden')) {
         renderSavedIssues();
       }
@@ -294,7 +360,7 @@
           <div class="bg-white rounded-2xl p-8 text-center border border-gray-100">
             <p class="text-3xl mb-2">📂</p>
             <p class="font-bold text-gray-700 mb-1">아직 저장한 이슈가 없습니다.</p>
-            <p class="text-xs text-gray-400">이슈 카드 우측 상단의 [☆ 저장] 버튼을 눌러<br>나중에 다시 볼 이슈를 모아보세요!</p>
+            <p class="text-xs text-gray-400">이슈 카드 우측 상단의 [☆ 저장] 버튼을 눌러 모아보세요!</p>
           </div>
         `;
         return;
@@ -308,20 +374,28 @@
 
     function switchMainTab(tab) {
       const isIssue = tab === 'issue';
+      const isWonju = tab === 'wonju';
       const isTrend = tab === 'trend';
       const isSaved = tab === 'saved';
 
       document.getElementById('issue-section').classList.toggle('hidden', !isIssue);
       document.getElementById('issue-filters').classList.toggle('hidden', !isIssue);
       document.getElementById('status-banner').classList.toggle('hidden', !isIssue);
+
+      document.getElementById('wonju-section').classList.toggle('hidden', !isWonju);
+      document.getElementById('wonju-filters').classList.toggle('hidden', !isWonju);
+
       document.getElementById('trend-section').classList.toggle('hidden', !isTrend);
       document.getElementById('trend-filters').classList.toggle('hidden', !isTrend);
+
       document.getElementById('saved-section').classList.toggle('hidden', !isSaved);
 
       document.getElementById('tab-issue').className = isIssue ? 'py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition' : 'py-1.5 rounded-lg text-gray-500 transition';
+      document.getElementById('tab-wonju').className = isWonju ? 'py-1.5 rounded-lg bg-white text-emerald-600 shadow-sm transition' : 'py-1.5 rounded-lg text-gray-500 transition';
       document.getElementById('tab-trend').className = isTrend ? 'py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition' : 'py-1.5 rounded-lg text-gray-500 transition';
       document.getElementById('tab-saved').className = isSaved ? 'py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition' : 'py-1.5 rounded-lg text-gray-500 transition';
 
+      if (isWonju) renderWonjuNotices();
       if (isTrend) renderTrends('10대');
       if (isSaved) renderSavedIssues();
     }
@@ -351,45 +425,4 @@
     }
 
     function renderTrends(age) {
-      document.getElementById('age-title').innerText = `🔥 ${age} 인기 검색어 TOP 10`;
-      const list = document.getElementById('trend-list');
-      list.innerHTML = trendData[age].map((keyword, idx) => `
-        <li onclick="openNewsSearch('${keyword}')" class="py-3 flex items-center justify-between cursor-pointer hover:bg-indigo-50 px-2 rounded-lg transition">
-          <div class="flex items-center space-x-3">
-            <span class="w-6 text-center font-extrabold ${idx < 3 ? 'text-indigo-600' : 'text-gray-400'}">${idx + 1}</span>
-            <span class="font-medium text-gray-800">${keyword}</span>
-          </div>
-          <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600 font-bold">🔍 뉴스 보기 ↗</span>
-        </li>
-      `).join('');
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      renderIssues();
-    });
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-
-    let deferredPrompt;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('install-btn').classList.remove('hidden');
-    });
-
-    async function installPWA() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') {
-        document.getElementById('install-btn').classList.add('hidden');
-      }
-      deferredPrompt = null;
-    }
-  </script>
-</body>
-</html>
+      document.getElementById('age-title').innerText = `🔥 ${age} 인기 검색어 TOP 10
