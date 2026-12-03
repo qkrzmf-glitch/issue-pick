@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse
 import olefile
+from pypdf import PdfReader
 import requests
 import uvicorn
 
@@ -283,9 +284,9 @@ def ensure_period_data(period: str, category: str):
   conn.close()
 
 
-# ★ [핵심 업그레이드] HWP / HWPX 첨부파일을 앱 안에서 바로 읽을 수 있도록 텍스트 자동 해독!
+# ★ [핵심 기능 1] HWP / HWPX 첨부파일 텍스트 자동 해독기
 def extract_text_from_hwp_bytes(file_bytes: bytes) -> str:
-  # 1. 최신 개방형 한글(.hwpx - ZIP+XML 구조) 해독 시도
+  # 1. 최신 개방형 한글(.hwpx - ZIP+XML 구조) 해독
   if zipfile.is_zipfile(io.BytesIO(file_bytes)):
     try:
       texts = []
@@ -302,11 +303,10 @@ def extract_text_from_hwp_bytes(file_bytes: bytes) -> str:
     except Exception:
       pass
 
-  # 2. 일반 한글(.hwp - OLE 복합문서 구조) 해독 시도
+  # 2. 일반 한글(.hwp - OLE 복합문서 구조) 해독
   try:
     if olefile.isOleFile(io.BytesIO(file_bytes)):
       ole = olefile.OleFileIO(io.BytesIO(file_bytes))
-      # (A) PrvText(미리보기 텍스트 스트림) 우선 추출 -> 가장 빠르고 깨끗함
       if ole.exists("PrvText"):
         prv_data = ole.openstream("PrvText").read()
         prv_text = prv_data.decode("utf-16-le", errors="ignore")
@@ -315,7 +315,6 @@ def extract_text_from_hwp_bytes(file_bytes: bytes) -> str:
           ole.close()
           return prv_text
 
-      # (B) BodyText/Section0 본문 압축 스트림 직접 해독
       header = ole.openstream("FileHeader").read()
       is_compressed = (header[36] & 1) == 1
       body_texts = []
@@ -328,7 +327,6 @@ def extract_text_from_hwp_bytes(file_bytes: bytes) -> str:
             except Exception:
               continue
           decoded = data.decode("utf-16-le", errors="ignore")
-          # 한글, 영문, 숫자, 기본 문장부호만 깨끗하게 추출
           cleaned = re.findall(r"[가-힣A-Za-z0-9\s.,()\-~:%㎡·'\"\[\]/]+", decoded)
           for chunk in cleaned:
             c_str = re.sub(r"\s+", " ", chunk).strip()
@@ -340,6 +338,20 @@ def extract_text_from_hwp_bytes(file_bytes: bytes) -> str:
   except Exception:
     pass
   return ""
+
+
+# ★ [핵심 기능 2] PDF 첨부파일 텍스트 자동 해독기 (첫 5페이지 초고속 추출)
+def extract_text_from_pdf_bytes(file_bytes: bytes) -> str:
+  try:
+    reader = PdfReader(io.BytesIO(file_bytes))
+    texts = []
+    for page in reader.pages[:5]:
+      page_txt = page.extract_text()
+      if page_txt and page_txt.strip():
+        texts.append(page_txt.strip())
+    return "\n".join(texts)
+  except Exception:
+    return ""
 
 
 WONJU_BOARDS = {
@@ -437,30 +449,32 @@ def fetch_wonju_detail(bbs_no: str, key_no: str, ntt_no: str):
       full_f_url = urllib.parse.urljoin("https://www.wonju.go.kr/www/", f_href)
       if full_f_url not in seen_fUrls and len(f_name) >= 2:
         seen_fUrls.add(full_f_url)
-        # 바로 옆에 원주시청 공식 미리보기(Preview) 버튼이 있는지 확인
         preview_url = ""
         parent = a.parent
         if parent:
-          prev_a = parent.select_one("a[href*='preview'], a[href*=' docViewer'], a[onclick*='preview'], a[title*='새창']")
+          prev_a = parent.select_one("a[href*='preview'], a[href*='docViewer'], a[onclick*='preview'], a[title*='새창']")
           if prev_a and prev_a.get("href") and not prev_a.get("href").startswith("javascript"):
             preview_url = urllib.parse.urljoin("https://www.wonju.go.kr/www/", prev_a.get("href"))
         files.append({"name": f_name, "url": full_f_url, "previewUrl": preview_url})
 
-    # 3. ★ 첨부된 HWP / HWPX 파일이 있으면 파이썬이 직접 다운로드해 공고문 텍스트 자동 추출!
-    hwp_extracted_text = ""
+    # 3. ★ 첨부된 HWP / HWPX / PDF 파일을 직접 다운로드해 공고문 텍스트 자동 해독!
+    doc_extracted_text = ""
     for f in files:
       fname_lower = f["name"].lower()
-      if ".hwp" in fname_lower:
+      if any(ext in fname_lower for ext in [".hwp", ".hwpx", ".pdf"]):
         try:
           f_resp = requests.get(f["url"], headers=PC_HEADERS, timeout=5)
           if f_resp.status_code == 200 and len(f_resp.content) < 8 * 1024 * 1024:
-            hwp_extracted_text = extract_text_from_hwp_bytes(f_resp.content)
-            if len(hwp_extracted_text) > 30:
+            if ".pdf" in fname_lower:
+              doc_extracted_text = extract_text_from_pdf_bytes(f_resp.content)
+            else:
+              doc_extracted_text = extract_text_from_hwp_bytes(f_resp.content)
+            if len(doc_extracted_text) > 30:
               break
         except Exception:
           continue
 
-    combined_text = (raw_text + "\n" + hwp_extracted_text).strip()
+    combined_text = (raw_text + "\n" + doc_extracted_text).strip()
     lines = [
         re.sub(r"\s+", " ", ln).strip()
         for ln in combined_text.split("\n")
@@ -468,7 +482,6 @@ def fetch_wonju_detail(bbs_no: str, key_no: str, ntt_no: str):
         and not any(skip in ln for skip in ["이전글", "다음글", "목록보기", "담당부서", "최종수정일", "공공누리"])
     ]
 
-    # 중복 줄 제거
     unique_lines = []
     for ln in lines:
       if ln not in unique_lines:
@@ -481,11 +494,11 @@ def fetch_wonju_detail(bbs_no: str, key_no: str, ntt_no: str):
     while len(summary_3) < 3:
       summary_3.append("하단 첨부파일 또는 공고문 본문에서 세부 일정과 내역을 확인하실 수 있습니다.")
 
-    full_body = "\n\n".join(unique_lines[:40]) if unique_lines else "첨부된 도면/문서 파일을 확인해 주세요."
+    full_body = "\n\n".join(unique_lines[:45]) if unique_lines else "스캔 이미지 또는 도면 파일입니다. 아래 첨부파일을 눌러 확인해 주세요."
     return {
         "summary": summary_3[:3],
         "body": full_body,
-        "hwpExtracted": bool(hwp_extracted_text),
+        "hwpExtracted": bool(doc_extracted_text),
         "files": files,
         "viewUrl": view_url,
     }
@@ -502,7 +515,7 @@ def fetch_wonju_detail(bbs_no: str, key_no: str, ntt_no: str):
 @app.on_event("startup")
 def startup_event():
   init_db()
-  print("✅ 초경량 뉴스 + 원주시 HWP 자동해독 서버 시작 완료!")
+  print("✅ 초경량 뉴스 + 원주시 HWP/PDF 통합 자동해독 서버 시작 완료!")
 
 
 @app.get("/api/issues")
